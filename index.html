@@ -24,53 +24,113 @@
     <span id="date">&nbsp;</span>
   </div>
 
-  <div id="clockwrap">
-    <svg id="clock" viewBox="0 0 200 200" width="196" height="196" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="100" cy="100" r="98" fill="#E8E4D9"></circle>
-      <g id="ticks"></g>
-      <g id="hh" transform="rotate(0 100 100)"><polygon points="94.8,112 105.2,112 104,36 96,36" fill="#000"></polygon></g>
-      <g id="mh" transform="rotate(0 100 100)"><polygon points="95.8,112 104.2,112 102.9,10 97.1,10" fill="#000"></polygon></g>
-      <g id="sh" transform="rotate(0 100 100)">
-        <rect x="99.1" y="40" width="1.8" height="90" fill="#EB0000"></rect>
-        <circle cx="100" cy="40" r="9" fill="#EB0000"></circle>
-      </g>
-      <circle cx="100" cy="100" r="2.2" fill="#EB0000"></circle>
-    </svg>
-    <div id="digital">--:--</div>
+  <div class="view" id="v-desk">
+    <div id="clockwrap">
+      <svg id="clock" viewBox="0 0 200 200" width="196" height="196" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="98" fill="#E8E4D9"></circle>
+        <g id="ticks"></g>
+        <g id="hh" transform="rotate(0 100 100)"><polygon points="94.8,112 105.2,112 104,36 96,36" fill="#000"></polygon></g>
+        <g id="mh" transform="rotate(0 100 100)"><polygon points="95.8,112 104.2,112 102.9,10 97.1,10" fill="#000"></polygon></g>
+        <g id="sh" transform="rotate(0 100 100)">
+          <rect x="99.1" y="40" width="1.8" height="90" fill="#EB0000"></rect>
+          <circle cx="100" cy="40" r="9" fill="#EB0000"></circle>
+        </g>
+        <circle cx="100" cy="100" r="2.2" fill="#EB0000"></circle>
+      </svg>
+      <div id="digital">--:--</div>
+    </div>
+    <div id="tiles">
+      <div class="tile" id="t-usd">
+        <div class="lab">USD / CHF</div>
+        <div class="val">&ndash;</div>
+        <div class="sub">&nbsp;</div>
+        <div class="st"><i class="dot"></i><span>LOADING</span></div>
+      </div>
+      <div class="tile r" id="t-eur">
+        <div class="lab">EUR / CHF</div>
+        <div class="val">&ndash;</div>
+        <div class="sub">&nbsp;</div>
+        <div class="st"><i class="dot"></i><span>LOADING</span></div>
+      </div>
+      <div class="tile" id="t-try">
+        <div class="lab">CHF / TRY <span class="tag">ENEBA</span></div>
+        <div class="val">&ndash;</div>
+        <div class="sub">&nbsp;</div>
+        <div class="st"><i class="dot"></i><span>LOADING</span></div>
+      </div>
+      <div class="tile r" id="t-spx">
+        <div class="lab">S&amp;P 500</div>
+        <div class="val">&ndash;</div>
+        <div class="sub">&nbsp;</div>
+        <div class="st"><i class="dot"></i><span>LOADING</span></div>
+      </div>
+    </div>
   </div>
 
-  <div id="tiles">
-    <div class="tile" id="t-usd">
-      <div class="lab">USD / CHF</div>
-      <div class="val">&ndash;</div>
-      <div class="sub">&nbsp;</div>
-      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+  <div class="view" id="v-gland">
+    <div class="mod" id="m-rail">
+      <div class="mh"><span class="mt">GLAND GARE &middot; DEPARTURES</span></div>
+      <div class="dir"><i class="arr"></i>GEN&Egrave;VE</div>
+      <div id="rail-ge"></div>
+      <div class="dir"><i class="arr"></i>LAUSANNE</div>
+      <div id="rail-ls"></div>
+      <div class="st" id="rail-st"><i class="dot"></i><span>LOADING</span></div>
     </div>
-    <div class="tile r" id="t-eur">
-      <div class="lab">EUR / CHF</div>
-      <div class="val">&ndash;</div>
-      <div class="sub">&nbsp;</div>
-      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+    <div class="mod" id="m-wx">
+      <div class="mh"><span class="mt">GLAND &middot; WEATHER</span></div>
+      <div id="wx-body">
+        <svg id="wx-icon" viewBox="0 0 40 40" width="40" height="40" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#E8E4D9" stroke-width="1.5">
+          <g id="wi-clear" display="none"><circle cx="20" cy="20" r="7"></circle><line x1="20" y1="5" x2="20" y2="9" transform="rotate(0 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(45 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(90 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(135 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(180 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(225 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(270 20 20)"></line><line x1="20" y1="5" x2="20" y2="9" transform="rotate(315 20 20)"></line></g>
+          <g id="wi-cloud" display="none"><path d="M11 29h17a6 6 0 0 0 0-12 8 8 0 0 0-15-1 6.5 6.5 0 0 0-2 13z"></path></g>
+          <g id="wi-fog" display="none"><line x1="7" y1="13" x2="33" y2="13"></line><line x1="7" y1="19" x2="33" y2="19"></line><line x1="7" y1="25" x2="33" y2="25"></line><line x1="7" y1="31" x2="33" y2="31"></line></g>
+          <g id="wi-rain" display="none"><path d="M11 24h17a6 6 0 0 0 0-12 8 8 0 0 0-15-1 6.5 6.5 0 0 0-2 13z"></path><line x1="14" y1="29" x2="12" y2="35"></line><line x1="21" y1="29" x2="19" y2="35"></line><line x1="28" y1="29" x2="26" y2="35"></line></g>
+          <g id="wi-snow" display="none"><path d="M11 24h17a6 6 0 0 0 0-12 8 8 0 0 0-15-1 6.5 6.5 0 0 0-2 13z"></path><circle cx="13" cy="32" r="1"></circle><circle cx="20" cy="32" r="1"></circle><circle cx="27" cy="32" r="1"></circle></g>
+        </svg>
+        <div id="wx-temp">&ndash;</div>
+        <div id="wx-side">
+          <div id="wx-label">&nbsp;</div>
+          <div id="wx-hilo">&nbsp;</div>
+          <div id="wx-rain">&nbsp;</div>
+        </div>
+      </div>
+      <div class="st" id="wx-st"><i class="dot"></i><span>LOADING</span></div>
     </div>
-    <div class="tile" id="t-try">
-      <div class="lab">CHF / TRY <span class="tag">ENEBA</span></div>
-      <div class="val">&ndash;</div>
-      <div class="sub">&nbsp;</div>
-      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
-    </div>
-    <div class="tile r" id="t-spx">
-      <div class="lab">S&amp;P 500</div>
-      <div class="val">&ndash;</div>
-      <div class="sub">&nbsp;</div>
-      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+    <div class="mod last" id="m-sched">
+      <div class="mh"><span class="mt">NEXT APPOINTMENTS</span></div>
+      <div id="sched-list"></div>
+      <div class="st" id="sched-st"><i class="dot"></i><span>LOADING</span></div>
     </div>
   </div>
 
-  <div id="foot">
-    <div id="sync">SYNC &ndash;</div>
-    <div id="hint">TAP TO REFRESH</div>
+  <div class="view" id="v-eneba">
+    <div class="mod last" id="m-eneba">
+      <div class="mh"><span class="mt">ENEBA &middot; TRY &rarr; CHF MARGIN</span></div>
+      <label class="row" for="en-try"><span class="rl">PRICE <b>TRY</b></span><input id="en-try" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label class="row" for="en-disc"><span class="rl">DISCOUNT <b>%</b></span><input id="en-disc" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="row" for="en-ref"><span class="rl">REFERENCE <b>CHF</b></span><input id="en-ref" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <div class="fix"><span class="rl">FEE</span><span class="fv">5 %</span></div>
+      <div class="fix"><span class="rl">RATE CHF / TRY</span><span class="fv" id="en-rate">&ndash;</span></div>
+      <div class="fix"><span class="rl">COST CHF</span><span class="fv" id="en-cost">&ndash;</span></div>
+      <div id="en-res">
+        <div class="lab">MARGIN CHF</div>
+        <div class="big" id="en-margin">&ndash;</div>
+        <div class="sub" id="en-pct">&nbsp;</div>
+      </div>
+      <div class="note">COST = TRY &times; (1 &minus; DISCOUNT) &divide; RATE &times; 1.05</div>
+      <div class="st" id="en-st"><i class="dot"></i><span>LOADING</span></div>
+    </div>
   </div>
+
+  <div id="sync">SYNC &ndash;</div>
+  <div id="tabs"><div class="tab" id="tab-desk">DESK</div><div class="tab" id="tab-gland">GLAND</div><div class="tab" id="tab-eneba">ENEBA</div><div class="tab" id="tab-refresh">REFRESH</div></div>
 </div>
-<script src="js/app.js"></script>
+<script src="js/core.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/markets.js"></script>
+<script src="js/rail.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/eneba.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
