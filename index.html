@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desk Cockpit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="head">
+    <span id="brand"><i class="sq"></i>DESK COCKPIT</span>
+    <span id="date">&nbsp;</span>
+  </div>
+
+  <div id="clockwrap">
+    <svg id="clock" viewBox="0 0 200 200" width="196" height="196" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="98" fill="#E8E4D9"></circle>
+      <g id="ticks"></g>
+      <g id="hh" transform="rotate(0 100 100)"><polygon points="94.8,112 105.2,112 104,36 96,36" fill="#000"></polygon></g>
+      <g id="mh" transform="rotate(0 100 100)"><polygon points="95.8,112 104.2,112 102.9,10 97.1,10" fill="#000"></polygon></g>
+      <g id="sh" transform="rotate(0 100 100)">
+        <rect x="99.1" y="40" width="1.8" height="90" fill="#EB0000"></rect>
+        <circle cx="100" cy="40" r="9" fill="#EB0000"></circle>
+      </g>
+      <circle cx="100" cy="100" r="2.2" fill="#EB0000"></circle>
+    </svg>
+    <div id="digital">--:--</div>
+  </div>
+
+  <div id="tiles">
+    <div class="tile" id="t-usd">
+      <div class="lab">USD / CHF</div>
+      <div class="val">&ndash;</div>
+      <div class="sub">&nbsp;</div>
+      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+    </div>
+    <div class="tile r" id="t-eur">
+      <div class="lab">EUR / CHF</div>
+      <div class="val">&ndash;</div>
+      <div class="sub">&nbsp;</div>
+      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+    </div>
+    <div class="tile" id="t-try">
+      <div class="lab">CHF / TRY <span class="tag">ENEBA</span></div>
+      <div class="val">&ndash;</div>
+      <div class="sub">&nbsp;</div>
+      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+    </div>
+    <div class="tile r" id="t-spx">
+      <div class="lab">S&amp;P 500</div>
+      <div class="val">&ndash;</div>
+      <div class="sub">&nbsp;</div>
+      <div class="st"><i class="dot"></i><span class="stt">LOADING</span></div>
+    </div>
+  </div>
+
+  <div id="foot">
+    <div id="sync">SYNC &ndash;</div>
+    <div id="hint">TAP TO REFRESH</div>
+  </div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
