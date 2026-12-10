@@ -6,7 +6,7 @@ Three views behind a bottom tab bar (DESK, GLAND, ENEBA) plus a REFRESH button; 
 
 - **DESK**: SBB/CFF station clock in SVG (red lollipop second hand sweeps in 58.5 s, pauses at 12, minute hand jumps), USD/CHF, EUR/CHF, CHF/TRY, S&P 500.
 - **GLAND**: next three trains towards Geneva and towards Lausanne from Gland station (time, line, delay, quai, minutes left), weather for Gland (temperature, high/low, rain probability over the next 3 hours).
-- **ENEBA**: TRY to CHF margin calculator. `cost = TRY price x (1 - discount %) / (CHF/TRY rate) x 1.05`, `margin = CHF reference price - cost`. The 5% fee is fixed; inputs are kept on the device.
+- **ENEBA**: TRY to CHF arbitrage calculator with one-tap 250 / 500 / 1000 TRY presets. `cost = TRY amount x (1 - Eneba discount %) / (CHF/TRY rate) x 1.05` (the 5% fee is fixed), `net saved = Swiss Apple Store price - cost`, `net discount = net saved / Swiss Apple Store price`, rounded to 0.1%. Badge: green PROFITABLE above 10%, red BELOW 10% under it, outlined AT 10% LIMIT at exactly 10.0%. The Swiss Apple Store price is typed in by the user; the app does not look it up and ships no default. The rate row shows source, age and date of the rate, and refreshes on tap (the primary source publishes ECB reference rates once per working day). Inputs are kept on the device.
 - Strict ES5 (`var`, `XMLHttpRequest`), no grid / custom properties / service worker. No streak or sobriety counters.
 
 ## Modules

@@ -99,21 +99,30 @@
 
   <div class="view" id="v-eneba">
     <div class="mod last" id="m-eneba">
-      <div class="mh"><span class="mt">ENEBA &middot; TRY &rarr; CHF MARGIN</span></div>
-      <label class="row" for="en-try"><span class="rl">PRICE <b>TRY</b></span><input id="en-try" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-      <label class="row" for="en-disc"><span class="rl">DISCOUNT <b>%</b></span><input id="en-disc" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <label class="row" for="en-ref"><span class="rl">REFERENCE <b>CHF</b></span><input id="en-ref" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-      <div class="fix"><span class="rl">FEE</span><span class="fv">5 %</span></div>
-      <div class="fix"><span class="rl">RATE CHF / TRY</span><span class="fv" id="en-rate">&ndash;</span></div>
-      <div class="fix"><span class="rl">COST CHF</span><span class="fv" id="en-cost">&ndash;</span></div>
+      <div class="mh"><span class="mt">ENEBA &middot; TRY &rarr; CHF ARBITRAGE</span></div>
+      <div id="en-pre">
+        <div class="pre" id="en-p250">250 <b>TRY</b></div>
+        <div class="pre" id="en-p500">500 <b>TRY</b></div>
+        <div class="pre" id="en-p1000">1000 <b>TRY</b></div>
+      </div>
+      <label class="row" for="en-try"><span class="rl">AMOUNT <b>TRY</b></span><input id="en-try" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="row" for="en-disc"><span class="rl">ENEBA DISCOUNT <b>%</b></span><input id="en-disc" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="row two" for="en-ref"><span class="rl">APPLE STORE CH <b>CHF</b><i>YOUR ENTRY &middot; NOT LOOKED UP</i></span><input id="en-ref" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <div id="en-raterow">
+        <span class="fv" id="en-rate">&ndash;</span>
+        <div class="rl">RATE CHF / TRY &middot; TAP TO REFRESH</div>
+        <div class="st" id="en-st"><i class="dot"></i><span>LOADING</span></div>
+      </div>
+      <div class="fix"><span class="rl">COST CHF &middot; INCL. 5% FEE</span><span class="fv" id="en-cost">&ndash;</span></div>
       <div id="en-res">
-        <div class="lab">MARGIN CHF</div>
+        <div class="badge" id="en-badge">&ndash;</div>
+        <div class="lab">NET SAVED CHF</div>
         <div class="big" id="en-margin">&ndash;</div>
         <div class="sub" id="en-pct">&nbsp;</div>
       </div>
       <div class="note">COST = TRY &times; (1 &minus; DISCOUNT) &divide; RATE &times; 1.05</div>
-      <div class="st" id="en-st"><i class="dot"></i><span>LOADING</span></div>
     </div>
+  </div>
   </div>
 
   <div id="sync">SYNC &ndash;</div>

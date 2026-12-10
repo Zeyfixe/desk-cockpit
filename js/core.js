@@ -168,7 +168,7 @@ var DC = (function () {
   }
 
   function every(m) {
-    window.setInterval(function () { m.pull(); }, m.every);
+    window.setInterval(function () { m.pull(); renderAll(); }, m.every);
   }
 
   function start() {

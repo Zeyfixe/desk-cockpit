@@ -18,16 +18,16 @@ def check(name, cond, detail=""):
 SNAP = """() => {
   function t(id) { return document.getElementById(id).textContent; }
   function rows(id, sel) { var o = [], n = document.getElementById(id).querySelectorAll(sel), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,.fix,.big,.note,#sync,#wx-side div,#wx-temp'), i, e;
+  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,.fix,.big,.note,.badge,.pre,#sync,#wx-side div,#wx-temp'), i, e;
   for (i = 0; i < all.length; i++) { e = all[i]; if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) { over.push(e.id || e.className); } }
-  var small = [], tg = document.querySelectorAll('.tab,.row input'), r;
+  var small = [], tg = document.querySelectorAll('.tab,.row input,.pre,#en-raterow'), r;
   for (i = 0; i < tg.length; i++) { r = tg[i].getBoundingClientRect(); if (tg[i].offsetParent && (r.width < 44 || r.height < 43)) { small.push(tg[i].id); } }
   var views = ['desk', 'gland', 'eneba'], clip = [];
   for (i = 0; i < views.length; i++) { e = document.getElementById('v-' + views[i]); if (e.scrollHeight > e.clientHeight) { clip.push(views[i]); } }
   return { usd: t('t-usd'), tryv: document.getElementById('t-try').children[1].textContent, spx: t('t-spx'),
     rail: t('rail-st'), ge: rows('rail-ge', '.dep'), ls: rows('rail-ls', '.dep'),
     wx: t('wx-st'), temp: t('wx-temp'), hilo: t('wx-hilo'), rain: t('wx-rain'), label: t('wx-label'),
-    cost: t('en-cost'), margin: t('en-margin'), pct: t('en-pct'), enst: t('en-st'),
+    badge: t('en-badge'), bcls: document.getElementById('en-badge').className, rate: t('en-rate'), cost: t('en-cost'), margin: t('en-margin'), pct: t('en-pct'), enst: t('en-st'),
     sync: t('sync'), over: over, small: small, clip: clip,
     docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight,
     ticks: document.getElementById('ticks').childNodes.length, sh: document.getElementById('sh').getAttribute('transform') };
@@ -74,16 +74,42 @@ with sync_playwright() as p:
     check("clock: second hand moves", page.evaluate(SNAP)["sh"] != s["sh"])
     views(page, "1-live")
 
-    # 2. Eneba maths
+    # 2. Eneba calculator at the live rate, then at a fixed rate of 50 TRY per CHF
     page.tap("#tab-eneba")
     page.fill("#en-try", "1500"); page.fill("#en-disc", "12"); page.fill("#en-ref", "29.90")
     s = page.evaluate(SNAP)
     cost = 1500 * 0.88 / float(s["tryv"]) * 1.05
-    check("eneba: cost and margin", abs(float(s["cost"]) - cost) < 0.006 and abs(float(s["margin"].replace("+", "").replace("\u2212", "-")) - (29.90 - cost)) < 0.011, (s["cost"], s["margin"], s["pct"]))
+    check("eneba: cost and net saved at live rate", abs(float(s["cost"]) - cost) < 0.006 and abs(float(s["margin"].replace("+", "")) - (29.90 - cost)) < 0.011 and s["rate"] == s["tryv"], (s["cost"], s["margin"], s["pct"]))
+    check("eneba: rate source and timestamp shown", "FRANKFURTER" in s["enst"] and "RATE OF" in s["enst"], s["enst"])
+
+    page.route("**/api.frankfurter.dev/**", lambda r: r.fulfill(status=200, content_type="application/json",
+               body=json.dumps({"base": "CHF", "date": time.strftime("%Y-%m-%d", time.gmtime()), "rates": {"USD": 1.16, "EUR": 1.07, "TRY": 50}})))
+    page.tap("#en-raterow")
+    page.wait_for_function("document.getElementById('en-rate').textContent === '50.00'")
+    check("eneba: tapping the rate row refreshes the rate", True)
+    page.fill("#en-disc", "0")
+    for n, c in (("250", "5.25"), ("500", "10.50"), ("1000", "21.00")):
+        page.tap("#en-p" + n)
+        s = page.evaluate(SNAP)
+        check("eneba: preset " + n, page.input_value("#en-try") == n and s["cost"] == c and "cur" in page.get_attribute("#en-p" + n, "class"), s["cost"])
+    for ref, cls, txt, pct in (("23.40", "good", "PROFITABLE", "10.3%"), ("23.30", "bad", "BELOW 10%", "9.9%"),
+                               ("23.3333", "edge", "AT 10% LIMIT", "10.0% \u00b7 NOT ABOVE 10%"), ("30", "good", "PROFITABLE", "30.0%")):
+        page.fill("#en-ref", ref)
+        s = page.evaluate(SNAP)
+        check("eneba: badge at Apple CH " + ref, cls in s["bcls"] and s["badge"] == txt and pct in s["pct"], (s["bcls"], s["badge"], s["pct"], s["margin"]))
+        page.screenshot(path=os.path.join(OUT, "2-badge-" + cls + ".png"))
+    check("eneba: net saved = Apple CH - cost", s["margin"] == "+9.00", s["margin"])
+    page.fill("#en-disc", "20")
+    s = page.evaluate(SNAP)
+    check("eneba: discount applied before fee", s["cost"] == "16.80" and s["margin"] == "+13.20", (s["cost"], s["margin"]))
     page.fill("#en-ref", "5")
     s = page.evaluate(SNAP)
-    check("eneba: negative margin flagged", s["margin"].startswith("\u2212") and "dn" in page.get_attribute("#en-margin", "class"), s["margin"])
-    page.fill("#en-ref", "29.90")
+    check("eneba: loss shown red", s["margin"].startswith("\u2212") and "dn" in page.get_attribute("#en-margin", "class") and "bad" in s["bcls"], (s["margin"], s["badge"]))
+    page.fill("#en-ref", "")
+    s = page.evaluate(SNAP)
+    check("eneba: no Apple price, no badge", s["badge"] == "\u2013" and "ENTER THE APPLE CH PRICE" in s["pct"], (s["badge"], s["pct"]))
+    page.fill("#en-ref", "30"); page.fill("#en-disc", "0")
+    page.unroute("**/api.frankfurter.dev/**")
     views(page, "2-eneba")
 
     # 3. primary FX down -> next source

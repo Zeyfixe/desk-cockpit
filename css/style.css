@@ -119,9 +119,27 @@ body { overflow-x: hidden; }
 }
 .row input:focus { border-color: #E8E4D9; }
 .row input::-webkit-inner-spin-button, .row input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.row.two .rl { line-height: 14px; padding-top: 12px; }
+.row.two .rl i { display: block; font-style: normal; font-weight: normal; font-size: 8px; letter-spacing: 0.8px; color: #8C887F; }
+#en-pre { height: 52px; border-top: 1px solid #262625; overflow: hidden; }
+.pre { float: left; width: 92px; height: 44px; line-height: 42px; margin: 4px 10px 0 0; border: 1px solid #8C887F; text-align: center; font-size: 16px; font-weight: 300; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.pre b { font-size: 9px; font-weight: bold; letter-spacing: 1px; color: #A8A49A; }
+#en-p1000 { margin-right: 0; }
+.pre.cur { border-color: #E8E4D9; background: #E8E4D9; color: #000; }
+.pre.cur b { color: #000; }
+.pre.on { background: #3A3A38; }
+#en-raterow { height: 44px; border-top: 1px solid #262625; overflow: hidden; }
+#en-raterow.on { background: #161615; }
+#en-raterow .rl { float: none; height: 16px; line-height: 16px; padding-top: 6px; }
+#en-raterow .st { margin-top: 0; }
+#en-raterow .fv { height: 44px; line-height: 44px; font-size: 20px; font-weight: 300; }
+.badge { float: right; height: 26px; line-height: 24px; margin-top: 12px; padding: 0 8px; border: 1px solid #3A3A38; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; white-space: nowrap; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.badge.good { border-color: #34C759; background: #34C759; color: #000; }
+.badge.bad { border-color: #EB0000; background: #EB0000; color: #FFF; }
+.badge.edge { border-color: #E8E4D9; color: #E8E4D9; }
 .fix { height: 27px; line-height: 27px; border-top: 1px solid #262625; overflow: hidden; }
 .fv { float: right; font-size: 14px; }
-#en-res { height: 82px; padding-top: 9px; border-top: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#en-res { height: 80px; padding-top: 7px; border-top: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
 .big { height: 42px; line-height: 44px; font-size: 36px; font-weight: 300; letter-spacing: -0.5px; white-space: nowrap; }
 .note { height: 18px; line-height: 18px; border-top: 1px solid #262625; font-size: 9px; letter-spacing: 0.4px; color: #8C887F; white-space: nowrap; }
 
