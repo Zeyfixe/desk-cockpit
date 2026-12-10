@@ -69,6 +69,11 @@ with sync_playwright() as p:
     check("live: S&P with source", "YAHOO/REPO" in s["spx"], s["spx"])
     check("live: departures both directions with quai and minutes", "OPENDATA.CH" in s["rail"] and all("QUAI" in r and ("MIN" in r or "NOW" in r or "H" in r) for r in s["ge"] + s["ls"]) and len(s["ge"]) == 3 and len(s["ls"]) == 3, (s["ge"], s["ls"]))
     check("live: weather temp, high/low, rain 3h", "OPEN-METEO" in s["wx"] and "\u00b0" in s["temp"] and "HIGH" in s["hilo"] and "%" in s["rain"] and s["label"].strip() != "", (s["temp"], s["hilo"], s["rain"], s["label"]))
+    FONT = "'12px JetBrains Mono'"
+    fonts = page.evaluate("() => [document.fonts.check(" + FONT + "), document.fonts.check(" + FONT.replace("12px", "bold 12px") + "), getComputedStyle(document.body).fontFamily, getComputedStyle(document.getElementById('en-try')).fontFamily]")
+    check("theme: JetBrains Mono loaded, monospace stack on body and inputs", fonts[0] and fonts[1] and all("JetBrains Mono" in f and "Courier New" in f and f.endswith("monospace") for f in fonts[2:]), fonts)
+    bg = page.evaluate("() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color]")
+    check("theme: bone white on black", bg == ["rgb(0, 0, 0)", "rgb(232, 228, 216)"], bg)
     check("clock: 60 ticks", s["ticks"] == 60)
     page.wait_for_timeout(1200)
     check("clock: second hand moves", page.evaluate(SNAP)["sh"] != s["sh"])
@@ -80,7 +85,7 @@ with sync_playwright() as p:
     s = page.evaluate(SNAP)
     cost = 1500 * 0.88 / float(s["tryv"]) * 1.05
     check("eneba: cost and net saved at live rate", abs(float(s["cost"]) - cost) < 0.006 and abs(float(s["margin"].replace("+", "")) - (29.90 - cost)) < 0.011 and s["rate"] == s["tryv"], (s["cost"], s["margin"], s["pct"]))
-    check("eneba: rate source and timestamp shown", "FRANKFURTER" in s["enst"] and "RATE OF" in s["enst"], s["enst"])
+    check("eneba: rate source and timestamp shown", "FRANKFURTER" in s["enst"] and "RATE " in s["enst"], s["enst"])
 
     page.route("**/api.frankfurter.dev/**", lambda r: r.fulfill(status=200, content_type="application/json",
                body=json.dumps({"base": "CHF", "date": time.strftime("%Y-%m-%d", time.gmtime()), "rates": {"USD": 1.16, "EUR": 1.07, "TRY": 50}})))
@@ -93,7 +98,7 @@ with sync_playwright() as p:
         s = page.evaluate(SNAP)
         check("eneba: preset " + n, page.input_value("#en-try") == n and s["cost"] == c and "cur" in page.get_attribute("#en-p" + n, "class"), s["cost"])
     for ref, cls, txt, pct in (("23.40", "good", "PROFITABLE", "10.3%"), ("23.30", "bad", "BELOW 10%", "9.9%"),
-                               ("23.3333", "edge", "AT 10% LIMIT", "10.0% \u00b7 NOT ABOVE 10%"), ("30", "good", "PROFITABLE", "30.0%")):
+                               ("23.3333", "edge", "AT 10% LIMIT", "10.0% \u00b7 NOT ABOVE"), ("30", "good", "PROFITABLE", "30.0%")):
         page.fill("#en-ref", ref)
         s = page.evaluate(SNAP)
         check("eneba: badge at Apple CH " + ref, cls in s["bcls"] and s["badge"] == txt and pct in s["pct"], (s["bcls"], s["badge"], s["pct"], s["margin"]))
@@ -149,6 +154,30 @@ with sync_playwright() as p:
     check("stale S&P flagged", "STALE 40D" in s["spx"], s["spx"])
     check("empty board handled", "NO DEPARTURE LISTED" in s["ge"][0], s["ge"])
     views(page, "6-odd")
+
+    # 7. fonts. This machine has JetBrains Mono installed, so local() is stripped from the CSS
+    #    to prove the bundled files load, then the files are blocked to check the fallback.
+    css = open(os.path.join(ROOT, "css", "style.css")).read()
+    css = css.replace('local("JetBrains Mono"), local("JetBrainsMono-Regular"), ', "").replace('local("JetBrains Mono Bold"), local("JetBrainsMono-Bold"), ', "")
+    check("fonts: local() stripped for test", "local(" not in css)
+    FACES = "() => { var o = []; document.fonts.forEach(function (f) { o.push(f.status); }); return o; }"
+    for name, block in (("7-webfont", False), ("7-fallback-font", True)):
+        pg = b.new_context(viewport={"width": 320, "height": 568}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        got = []
+        pg.on("requestfinished", lambda r: got.append(r.url.split("/")[-1]) if "/fonts/" in r.url else None)
+        pg.route("**/css/style.css", lambda r: r.fulfill(status=200, content_type="text/css", body=css))
+        if block:
+            pg.route("**/fonts/**", lambda r: r.abort())
+        pg.goto(URL)
+        settle(pg, "document.getElementById('sync').textContent.indexOf('ALL SOURCES OK') === 0")
+        pg.wait_for_timeout(500)
+        st = pg.evaluate(FACES)
+        if block:
+            check("fonts: bundled files blocked, fallback in use", st == ["error", "error"], st)
+        else:
+            check("fonts: bundled JetBrains Mono 400 and 700 load over HTTP", st == ["loaded", "loaded"] and sorted(got) == ["jetbrains-mono-latin-400-normal.woff2", "jetbrains-mono-latin-700-normal.woff2"], (st, got))
+        views(pg, name)
 
     check("no JS errors", errs == [], errs)
     b.close()

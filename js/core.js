@@ -26,7 +26,7 @@ var DC = (function () {
     var out = '';
     var i;
     for (i = 0; i < s[0].length; i++) {
-      if (i > 0 && (s[0].length - i) % 3 === 0) { out += '\u2009'; }
+      if (i > 0 && (s[0].length - i) % 3 === 0) { out += ' '; }
       out += s[0].charAt(i);
     }
     return (v < 0 ? '\u2212' : '') + (s.length > 1 ? out + '.' + s[1] : out);

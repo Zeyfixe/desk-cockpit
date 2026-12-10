@@ -9,6 +9,10 @@ Three views behind a bottom tab bar (DESK, GLAND, ENEBA) plus a REFRESH button; 
 - **ENEBA**: TRY to CHF arbitrage calculator with one-tap 250 / 500 / 1000 TRY presets. `cost = TRY amount x (1 - Eneba discount %) / (CHF/TRY rate) x 1.05` (the 5% fee is fixed), `net saved = Swiss Apple Store price - cost`, `net discount = net saved / Swiss Apple Store price`, rounded to 0.1%. Badge: green PROFITABLE above 10%, red BELOW 10% under it, outlined AT 10% LIMIT at exactly 10.0%. The Swiss Apple Store price is typed in by the user; the app does not look it up and ships no default. The rate row shows source, age and date of the rate, and refreshes on tap (the primary source publishes ECB reference rates once per working day). Inputs are kept on the device.
 - Strict ES5 (`var`, `XMLHttpRequest`), no grid / custom properties / service worker. No streak or sobriety counters.
 
+## Theme
+
+Monochrome monospace: black `#000000`, bone white `#E8E4D8`, greys; 1px solid rules; 3px bone-white accent bars on tiles and section headers; no blur, gradients, shadows or translucent layers. Font stack `"JetBrains Mono", "Courier New", monospace` everywhere, inputs included. JetBrains Mono 400 and 700 (latin subset, WOFF2 with WOFF fallback, SIL OFL 1.1, see `fonts/OFL.txt`) are bundled in `fonts/` because iOS does not ship it; glyphs outside the subset are avoided. Red and green are used only as signals: the clock's second hand, delays, failures and the Eneba badge.
+
 ## Modules
 
 One file per module in `js/`, each registering `{ key, every, staleMs, pull(), render() }` with `js/core.js`, which handles requests, caching (localStorage) and the status line.

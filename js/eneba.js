@@ -43,7 +43,7 @@
     if (s.busy) {
       DC.text(DC.$('en-st').lastChild, 'REFRESHING\u2026');
     } else if (s.data) {
-      DC.text(DC.$('en-st').lastChild, st.txt + ' \u00b7 RATE OF ' + DC.stamp(s.data.t));
+      DC.text(DC.$('en-st').lastChild, st.txt + ' \u00b7 RATE ' + DC.stamp(s.data.t));
     }
     return st;
   }
@@ -74,7 +74,7 @@
       badge('edge', 'AT 10% LIMIT');
     }
     return out(DC.fmt(cost, 2), (saved >= 0 ? '+' : '') + DC.fmt(saved, 2),
-      'NET DISCOUNT ' + DC.fmt(pct, 1) + '%' + (pct === LIMIT ? ' \u00b7 NOT ABOVE 10%' : '') + tail, saved < 0);
+      'NET DISCOUNT ' + DC.fmt(pct, 1) + '%' + (pct === LIMIT ? ' \u00b7 NOT ABOVE' : '') + tail, saved < 0);
   }
 
   function changed() {

@@ -1,13 +1,27 @@
-/* Target: iOS 10 Safari, 320x568. No grid, no custom properties, no gap. */
+/* Target: iOS 10 Safari, 320x568. No grid, no custom properties, no gap.
+   Monochrome monospace theme: black, bone white #E8E4D8, greys; 1px rules, 3px accent bars.
+   Red and green are kept only as signals (clock second hand, delays, failures, profit badge). */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  src: local("JetBrains Mono"), local("JetBrainsMono-Regular"), url(../fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2"), url(../fonts/jetbrains-mono-latin-400-normal.woff) format("woff");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  src: local("JetBrains Mono Bold"), local("JetBrainsMono-Bold"), url(../fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"), url(../fonts/jetbrains-mono-latin-700-normal.woff) format("woff");
+}
 html, body {
   margin: 0;
   padding: 0;
   background: #000000;
-  color: #E8E4D9;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #E8E4D8;
+  font-family: "JetBrains Mono", "Courier New", monospace;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -27,13 +41,7 @@ body { overflow-x: hidden; }
 }
 #brand { float: left; }
 #date { float: right; font-weight: normal; color: #A8A49A; }
-.sq {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 7px;
-  background: #EB0000;
-}
+.sq { display: inline-block; width: 3px; height: 11px; margin: 0 8px -1px 0; background: #E8E4D8; }
 
 .view { display: none; height: 448px; overflow: hidden; }
 #v-desk { display: block; }
@@ -47,25 +55,25 @@ body { overflow-x: hidden; }
   float: left;
   width: 160px;
   height: 104px;
-  padding: 9px 12px 0 12px;
+  padding: 9px 8px 0 9px;
+  border-left: 3px solid #E8E4D8;
   border-bottom: 1px solid #3A3A38;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
   overflow: hidden;
 }
-.tile.r { border-left: 1px solid #3A3A38; }
 .lab { height: 14px; line-height: 14px; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; white-space: nowrap; }
-.tag { float: right; font-weight: normal; letter-spacing: 1px; color: #EB0000; }
-.val { height: 36px; line-height: 38px; font-size: 30px; font-weight: 300; letter-spacing: -0.5px; white-space: nowrap; }
-.sub { height: 15px; line-height: 15px; font-size: 11px; color: #E8E4D9; white-space: nowrap; overflow: hidden; }
+.tag { float: right; font-weight: normal; letter-spacing: 0; color: #E8E4D8; }
+.val { height: 36px; line-height: 38px; font-size: 24px; font-weight: normal; letter-spacing: -0.5px; white-space: nowrap; }
+.sub { height: 15px; line-height: 15px; font-size: 10px; color: #E8E4D8; white-space: nowrap; overflow: hidden; }
 .dn { color: #FF3B30 !important; }
 .tile.fail .val, .tile.stale .val { color: #A8A49A; }
 
 /* status line: square marker + SOURCE and age */
-.st { height: 16px; line-height: 16px; margin-top: 4px; font-size: 9px; letter-spacing: 0.4px; color: #8C887F; white-space: nowrap; overflow: hidden; }
+.st { height: 16px; line-height: 16px; margin-top: 4px; font-size: 9px; letter-spacing: 0; color: #8C887F; white-space: nowrap; overflow: hidden; }
 .dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border: 1px solid #8C887F; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.st.live .dot { background: #E8E4D9; border-color: #E8E4D9; }
-.st.stale .dot { background: #000; border-color: #E8E4D9; }
+.st.live .dot { background: #E8E4D8; border-color: #E8E4D8; }
+.st.stale .dot { background: #000; border-color: #E8E4D8; }
 .st.fail .dot { background: #EB0000; border-color: #EB0000; }
 .st.fail { color: #FF3B30; }
 
@@ -76,18 +84,18 @@ body { overflow-x: hidden; }
 .mod .st { margin-top: 2px; }
 
 .dir { height: 22px; line-height: 22px; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; }
-.arr { display: inline-block; width: 8px; height: 2px; margin: 0 6px 3px 0; background: #EB0000; }
+.arr { display: inline-block; width: 2px; height: 10px; margin: 0 7px -1px 0; background: #E8E4D8; }
 .dep { height: 34px; line-height: 34px; border-top: 1px solid #262625; white-space: nowrap; overflow: hidden; }
-.dt { float: left; width: 46px; font-size: 15px; font-weight: bold; }
-.dl { float: left; width: 58px; font-size: 10px; letter-spacing: 0.5px; color: #A8A49A; }
+.dt { float: left; width: 50px; font-size: 14px; font-weight: bold; }
+.dl { float: left; width: 56px; font-size: 10px; letter-spacing: 0.5px; color: #A8A49A; }
 .dl.late, .dp.late { color: #FF3B30; }
-.dr { float: right; width: 58px; text-align: right; font-size: 15px; font-weight: bold; }
+.dr { float: right; width: 58px; text-align: right; font-size: 14px; font-weight: bold; }
 .dp { float: right; width: 48px; font-size: 10px; letter-spacing: 0.5px; }
 .dd { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 10px; letter-spacing: 0.5px; color: #A8A49A; }
 
 #wx-body { height: 56px; padding: 12px 0 8px 0; overflow: hidden; }
 #wx-icon { float: left; width: 40px; height: 40px; margin: 4px 8px 0 0; }
-#wx-temp { float: left; width: 96px; height: 50px; line-height: 50px; font-size: 32px; font-weight: 300; letter-spacing: -0.5px; white-space: nowrap; }
+#wx-temp { float: left; width: 104px; height: 50px; line-height: 50px; font-size: 28px; font-weight: normal; letter-spacing: -1px; white-space: nowrap; }
 #wx-side { overflow: hidden; padding-top: 1px; }
 #wx-side div { height: 18px; line-height: 18px; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; }
 #wx-label { font-weight: bold; }
@@ -95,7 +103,7 @@ body { overflow-x: hidden; }
 
 .row { display: block; height: 52px; line-height: 52px; border-top: 1px solid #262625; overflow: hidden; }
 .rl { float: left; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; }
-.rl b { color: #E8E4D9; }
+.rl b { color: #E8E4D8; }
 .row input {
   float: right;
   width: 132px;
@@ -105,10 +113,10 @@ body { overflow-x: hidden; }
   border: 1px solid #8C887F;
   border-radius: 0;
   background: #000;
-  color: #E8E4D9;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #E8E4D8;
+  font-family: "JetBrains Mono", "Courier New", monospace;
   font-size: 20px;
-  font-weight: 300;
+  font-weight: normal;
   text-align: right;
   -webkit-appearance: none;
   -webkit-user-select: text;
@@ -117,30 +125,30 @@ body { overflow-x: hidden; }
   box-sizing: border-box;
   outline: 0;
 }
-.row input:focus { border-color: #E8E4D9; }
+.row input:focus { border-color: #E8E4D8; }
 .row input::-webkit-inner-spin-button, .row input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .row.two .rl { line-height: 14px; padding-top: 12px; }
 .row.two .rl i { display: block; font-style: normal; font-weight: normal; font-size: 8px; letter-spacing: 0.8px; color: #8C887F; }
 #en-pre { height: 52px; border-top: 1px solid #262625; overflow: hidden; }
-.pre { float: left; width: 92px; height: 44px; line-height: 42px; margin: 4px 10px 0 0; border: 1px solid #8C887F; text-align: center; font-size: 16px; font-weight: 300; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.pre { float: left; width: 92px; height: 44px; line-height: 42px; margin: 4px 10px 0 0; border: 1px solid #8C887F; text-align: center; font-size: 16px; font-weight: normal; -webkit-box-sizing: border-box; box-sizing: border-box; }
 .pre b { font-size: 9px; font-weight: bold; letter-spacing: 1px; color: #A8A49A; }
 #en-p1000 { margin-right: 0; }
-.pre.cur { border-color: #E8E4D9; background: #E8E4D9; color: #000; }
+.pre.cur { border-color: #E8E4D8; background: #E8E4D8; color: #000; }
 .pre.cur b { color: #000; }
 .pre.on { background: #3A3A38; }
 #en-raterow { height: 44px; border-top: 1px solid #262625; overflow: hidden; }
 #en-raterow.on { background: #161615; }
 #en-raterow .rl { float: none; height: 16px; line-height: 16px; padding-top: 6px; }
 #en-raterow .st { margin-top: 0; }
-#en-raterow .fv { height: 44px; line-height: 44px; font-size: 20px; font-weight: 300; }
+#en-raterow .fv { height: 44px; line-height: 44px; font-size: 20px; font-weight: normal; }
 .badge { float: right; height: 26px; line-height: 24px; margin-top: 12px; padding: 0 8px; border: 1px solid #3A3A38; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; white-space: nowrap; -webkit-box-sizing: border-box; box-sizing: border-box; }
 .badge.good { border-color: #34C759; background: #34C759; color: #000; }
 .badge.bad { border-color: #EB0000; background: #EB0000; color: #FFF; }
-.badge.edge { border-color: #E8E4D9; color: #E8E4D9; }
+.badge.edge { border-color: #E8E4D8; color: #E8E4D8; }
 .fix { height: 27px; line-height: 27px; border-top: 1px solid #262625; overflow: hidden; }
 .fv { float: right; font-size: 14px; }
 #en-res { height: 80px; padding-top: 7px; border-top: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.big { height: 42px; line-height: 44px; font-size: 36px; font-weight: 300; letter-spacing: -0.5px; white-space: nowrap; }
+.big { height: 42px; line-height: 44px; font-size: 36px; font-weight: normal; letter-spacing: -0.5px; white-space: nowrap; }
 .note { height: 18px; line-height: 18px; border-top: 1px solid #262625; font-size: 9px; letter-spacing: 0.4px; color: #8C887F; white-space: nowrap; }
 
 #sync { height: 23px; line-height: 23px; padding: 0 12px; border-top: 1px solid #3A3A38; font-size: 9px; letter-spacing: 1px; color: #8C887F; white-space: nowrap; overflow: hidden; }
@@ -148,5 +156,6 @@ body { overflow-x: hidden; }
 #tabs { height: 44px; border-top: 1px solid #3A3A38; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
 .tab { float: left; width: 80px; height: 43px; line-height: 43px; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; border-left: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
 #tab-desk { border-left: 0; }
-.tab.cur { color: #E8E4D9; border-top: 2px solid #EB0000; line-height: 39px; }
+.tab.cur { color: #E8E4D8; border-top: 2px solid #E8E4D8; line-height: 39px; }
 .tab.on, .tile.on { background: #161615; }
+.mt { display: inline-block; height: 10px; line-height: 10px; padding-left: 8px; border-left: 3px solid #E8E4D8; }
