@@ -5,7 +5,7 @@ Minimalist Swiss desk dashboard for an iPhone 5 (320x568) on iOS 10 Safari. Stat
 Three views behind a bottom tab bar (DESK, GLAND, ENEBA) plus a REFRESH button; each view fits 320x568 without scrolling.
 
 - **DESK**: SBB/CFF station clock in SVG (red lollipop second hand sweeps in 58.5 s, pauses at 12, minute hand jumps), USD/CHF, EUR/CHF, CHF/TRY, S&P 500.
-- **GLAND**: next two trains towards Geneva and towards Lausanne from Gland station (time, line, delay, quai, minutes left), weather for Gland (temperature, high/low, rain probability over the next 3 hours), next three appointments.
+- **GLAND**: next three trains towards Geneva and towards Lausanne from Gland station (time, line, delay, quai, minutes left), weather for Gland (temperature, high/low, rain probability over the next 3 hours).
 - **ENEBA**: TRY to CHF margin calculator. `cost = TRY price x (1 - discount %) / (CHF/TRY rate) x 1.05`, `margin = CHF reference price - cost`. The 5% fee is fixed; inputs are kept on the device.
 - Strict ES5 (`var`, `XMLHttpRequest`), no grid / custom properties / service worker. No streak or sobriety counters.
 
@@ -19,23 +19,7 @@ One file per module in `js/`, each registering `{ key, every, staleMs, pull(), r
 | `markets.js` S&P 500 | `data/spx.json`, written by `scripts/update_spx.py` out of the Yahoo Finance chart API. Yahoo sends no CORS headers, so `.github/workflows/spx.yml` refreshes the file every 15 min during US market hours | 5 min |
 | `rail.js` | `transport.opendata.ch/v1/stationboard`, station 8501031 (Gland); direction is decided by whether the train calls at Geneve (8501008) or Lausanne (8501120) | 1 min |
 | `weather.js` | `api.open-meteo.com`, coordinates of Gland | 15 min |
-| `schedule.js` | `data/schedule.json` in this repo | 10 min |
 | `eneba.js` | Uses the CHF/TRY rate of `markets.js` | on input |
-
-## Appointments
-
-No calendar account is connected. Edit `data/schedule.json` (times are local device time; `end` and `location` are optional; a date without time is an all-day item):
-
-```json
-{
-  "items": [
-    { "title": "Kine", "start": "2026-12-14T09:30", "location": "Gland" },
-    { "title": "Day off", "start": "2026-12-19" }
-  ]
-}
-```
-
-The file is public if the repository is public, so keep titles free of private details.
 
 ## Status line
 

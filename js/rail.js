@@ -6,7 +6,7 @@
     { key: 'ge', id: '8501008' },
     { key: 'ls', id: '8501120' }
   ];
-  var PER_DIR = 2;
+  var PER_DIR = 3;
   var URL = 'https://transport.opendata.ch/v1/stationboard?id=8501031&limit=30' +
     '&fields[]=stationboard/to&fields[]=stationboard/category&fields[]=stationboard/number' +
     '&fields[]=stationboard/stop/departureTimestamp&fields[]=stationboard/stop/delay' +

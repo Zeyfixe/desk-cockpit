@@ -75,9 +75,9 @@ body { overflow-x: hidden; }
 .mh { height: 24px; line-height: 26px; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; white-space: nowrap; }
 .mod .st { margin-top: 2px; }
 
-.dir { height: 17px; line-height: 17px; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; }
+.dir { height: 22px; line-height: 22px; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; }
 .arr { display: inline-block; width: 8px; height: 2px; margin: 0 6px 3px 0; background: #EB0000; }
-.dep { height: 29px; line-height: 29px; border-top: 1px solid #262625; white-space: nowrap; overflow: hidden; }
+.dep { height: 34px; line-height: 34px; border-top: 1px solid #262625; white-space: nowrap; overflow: hidden; }
 .dt { float: left; width: 46px; font-size: 15px; font-weight: bold; }
 .dl { float: left; width: 58px; font-size: 10px; letter-spacing: 0.5px; color: #A8A49A; }
 .dl.late, .dp.late { color: #FF3B30; }
@@ -85,17 +85,13 @@ body { overflow-x: hidden; }
 .dp { float: right; width: 48px; font-size: 10px; letter-spacing: 0.5px; }
 .dd { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 10px; letter-spacing: 0.5px; color: #A8A49A; }
 
-#wx-body { height: 50px; overflow: hidden; }
+#wx-body { height: 56px; padding: 12px 0 8px 0; overflow: hidden; }
 #wx-icon { float: left; width: 40px; height: 40px; margin: 4px 8px 0 0; }
 #wx-temp { float: left; width: 96px; height: 50px; line-height: 50px; font-size: 32px; font-weight: 300; letter-spacing: -0.5px; white-space: nowrap; }
-#wx-side { overflow: hidden; padding-top: 3px; }
-#wx-side div { height: 15px; line-height: 15px; font-size: 10px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; }
+#wx-side { overflow: hidden; padding-top: 1px; }
+#wx-side div { height: 18px; line-height: 18px; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; }
 #wx-label { font-weight: bold; }
 
-.ap { height: 33px; border-top: 1px solid #262625; overflow: hidden; }
-.ap1 { height: 16px; line-height: 18px; font-size: 10px; letter-spacing: 0.8px; color: #A8A49A; white-space: nowrap; }
-.ar { float: right; color: #E8E4D9; font-weight: bold; }
-.at { height: 16px; line-height: 15px; font-size: 12px; font-weight: bold; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .row { display: block; height: 52px; line-height: 52px; border-top: 1px solid #262625; overflow: hidden; }
 .rl { float: left; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; }
