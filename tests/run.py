@@ -18,11 +18,11 @@ def check(name, cond, detail=""):
 SNAP = """() => {
   function t(id) { return document.getElementById(id).textContent; }
   function rows(id, sel) { var o = [], n = document.getElementById(id).querySelectorAll(sel), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,.fix,.big,.note,.badge,.pre,#sync,#wx-side div,#wx-temp'), i, e;
+  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,.fix,.big,.note,.badge,.pre,.hw,#sync,#wx-side div,#wx-temp'), i, e;
   for (i = 0; i < all.length; i++) { e = all[i]; if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) { over.push(e.id || e.className); } }
   var small = [], tg = document.querySelectorAll('.tab,.row input,.pre,#en-raterow'), r;
   for (i = 0; i < tg.length; i++) { r = tg[i].getBoundingClientRect(); if (tg[i].offsetParent && (r.width < 44 || r.height < 43)) { small.push(tg[i].id); } }
-  var views = ['desk', 'gland', 'eneba'], clip = [];
+  var views = ['desk', 'gland', 'eneba', 'mac'], clip = [];
   for (i = 0; i < views.length; i++) { e = document.getElementById('v-' + views[i]); if (e.scrollHeight > e.clientHeight) { clip.push(views[i]); } }
   return { usd: t('t-usd'), tryv: document.getElementById('t-try').children[1].textContent, spx: t('t-spx'),
     rail: t('rail-st'), ge: rows('rail-ge', '.dep'), ls: rows('rail-ls', '.dep'),
@@ -44,7 +44,7 @@ def settle(page, cond, timeout=45000):
     page.wait_for_function("document.getElementById('sync').textContent.indexOf('SYNCING') < 0 && (" + cond + ")", timeout=timeout)
 
 def views(page, prefix):
-    for v in ("desk", "gland", "eneba"):
+    for v in ("desk", "gland", "eneba", "mac"):
         page.tap("#tab-" + v)
         page.wait_for_timeout(150)
         s = page.evaluate(SNAP)
@@ -189,7 +189,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(URL)
     settle(pg, "document.getElementById('sync').textContent.indexOf('ALL SOURCES OK') === 0")
-    for v in ("desk", "gland", "eneba"):
+    for v in ("desk", "gland", "eneba", "mac"):
         pg.tap("#tab-" + v)
         pg.wait_for_timeout(150)
         s = pg.evaluate(SNAP); g = pg.evaluate(LAND, v)
@@ -203,6 +203,68 @@ with sync_playwright() as p:
         if v == "eneba":
             check("landscape: inputs left, result right", g["tryrow"][2] <= g["rate"][0] and g["ref"][0] == g["tryrow"][0] and g["ref"][1] == g["tryrow"][1] + 98 and g["ref"][3] <= g["view"][3] and g["res"][2] <= 568 and g["note"] <= g["view"][3], g)
         pg.screenshot(path=os.path.join(OUT, "8-landscape-" + v + ".png"))
+
+    # 9. Mac hardware monitor: live values, partial payload, dropped connection, garbage; the other modules keep working
+    MAC = """() => {
+      function t(id) { return document.getElementById(id).textContent; }
+      function w(id) { return document.getElementById(id).style.width; }
+      return { cpu: t('mac-cpu'), ram: t('mac-ram'), bat: t('mac-bat'), pow: t('mac-pow'), st: t('mac-st'), cls: document.getElementById('mac-st').className,
+        bars: [w('mac-cpu-bar'), w('mac-ram-bar'), w('mac-bat-bar')], host: t('mac-host'), sync: t('sync'), usd: t('t-usd') };
+    }"""
+    def mac_wait(pg, cond):
+        pg.wait_for_function("(function () { var s = document.getElementById('mac-st').textContent, c = document.getElementById('mac-cpu').textContent; return " + cond + "; }())", timeout=15000)
+    pg = b.new_context(viewport={"width": 320, "height": 568}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    hits = []
+    payload = {"body": '{"cpu":12.5,"ram":45.2,"battery":90,"plugged":true}'}
+    def mac_route(r):
+        hits.append(time.time())
+        if payload["body"] is None:
+            r.abort()
+        else:
+            r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=payload["body"])
+    pg.route("http://192.168.1.186:8080/**", mac_route)
+    pg.goto(URL)
+    settle(pg, "document.getElementById('sync').textContent.indexOf('ALL SOURCES OK') === 0")
+    pg.wait_for_timeout(3000)
+    check("mac: no polling while the MAC view is hidden", hits == [], len(hits))
+    pg.tap("#tab-mac")
+    mac_wait(pg, "s.indexOf('LIVE') === 0")
+    m = pg.evaluate(MAC)
+    check("mac: CPU, RAM, battery, power shown", (m["cpu"], m["ram"], m["bat"], m["pow"]) == ("12.5%", "45.2%", "90%", "PLUGGED IN") and m["bars"] == ["13%", "45%", "90%"] and "live" in m["cls"] and m["host"] == "192.168.1.186:8080", m)
+    pg.screenshot(path=os.path.join(OUT, "9-mac-live.png"))
+    n = len(hits); pg.wait_for_timeout(10000)
+    gaps = [round(hits[i + 1] - hits[i], 1) for i in range(n, len(hits) - 1)]
+    check("mac: polled every 2 to 3 s", len(gaps) >= 3 and all(2.0 <= g <= 3.0 for g in gaps), gaps)
+    payload["body"] = '{"cpu":0,"ram":100,"battery":null,"plugged":false}'
+    mac_wait(pg, "c === '0.0%'")
+    m = pg.evaluate(MAC)
+    check("mac: 0 % load and missing battery handled", (m["cpu"], m["ram"], m["bat"], m["pow"]) == ("0.0%", "100.0%", "--", "ON BATTERY") and m["bars"] == ["0%", "100%", "0%"], m)
+    payload["body"] = '{"cpu":7.25,"ram":61}'
+    mac_wait(pg, "c === '7.3%' || c === '7.2%'")
+    m = pg.evaluate(MAC)
+    check("mac: battery and power optional", (m["ram"], m["bat"], m["pow"]) == ("61.0%", "--", "--"), m)
+    payload["body"] = None
+    mac_wait(pg, "s.indexOf('OFFLINE') === 0")
+    m = pg.evaluate(MAC)
+    check("mac: dropped connection shows OFFLINE and --", (m["cpu"], m["ram"], m["bat"], m["pow"]) == ("--", "--", "--", "--") and "LAST OK" in m["st"] and "fail" in m["cls"] and m["bars"] == ["0%", "0%", "0%"], m)
+    check("mac: other sources unaffected by the Mac being offline", m["sync"].startswith("ALL SOURCES OK") and "FRANKFURTER" in m["usd"], m["sync"])
+    views(pg, "9-mac-offline")
+    pg.tap("#tab-mac")
+    payload["body"] = '{"cpu":12.5,"ram":45.2,"battery":90,"plugged":true}'
+    mac_wait(pg, "s.indexOf('LIVE') === 0")
+    check("mac: recovers when the Mac answers again", pg.evaluate(MAC)["cpu"] == "12.5%")
+    for bad in ('<html>oops', '{"cpu":"x","ram":null}', '{"cpu":250,"ram":40}', 'null', '[]'):
+        payload["body"] = bad
+        mac_wait(pg, "s.indexOf('OFFLINE') === 0")
+        check("mac: bad payload " + bad + " shows OFFLINE", pg.evaluate(MAC)["cpu"] == "--")
+        payload["body"] = '{"cpu":12.5,"ram":45.2,"battery":90,"plugged":true}'
+        mac_wait(pg, "s.indexOf('LIVE') === 0")
+    pg.set_viewport_size({"width": 568, "height": 320})
+    pg.wait_for_timeout(300)
+    s = pg.evaluate(SNAP)
+    check("mac: landscape view fits 568x320, no overflow", s["over"] == [] and s["clip"] == [] and s["small"] == [] and s["docW"] <= 568 and s["docH"] <= 320, (s["over"], s["clip"], s["small"], s["docW"], s["docH"]))
+    pg.screenshot(path=os.path.join(OUT, "9-mac-landscape.png"))
 
     check("no JS errors", errs == [], errs)
     b.close()

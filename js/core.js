@@ -39,7 +39,7 @@ var DC = (function () {
     try { return JSON.parse(window.localStorage.getItem(key)); } catch (e) { return null; }
   }
 
-  function getJSON(url, ok, fail) {
+  function getJSON(url, ok, fail, timeoutMs) {
     var xhr;
     var done = false;
     function finish(data) {
@@ -50,7 +50,7 @@ var DC = (function () {
     try {
       xhr = new XMLHttpRequest();
       xhr.open('GET', url, true);
-      xhr.timeout = XHR_TIMEOUT_MS;
+      xhr.timeout = timeoutMs || XHR_TIMEOUT_MS;
       xhr.onreadystatechange = function () {
         var data = null;
         if (xhr.readyState !== 4) { return; }

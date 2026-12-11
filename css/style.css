@@ -151,10 +151,17 @@ body { overflow-x: hidden; }
 .big { height: 42px; line-height: 44px; font-size: 36px; font-weight: normal; letter-spacing: -0.5px; white-space: nowrap; }
 .note { height: 18px; line-height: 18px; border-top: 1px solid #262625; font-size: 9px; letter-spacing: 0.4px; color: #8C887F; white-space: nowrap; }
 
+/* Mac hardware: three gauges, each a value over a flat 1px-framed bar */
+.hw { height: 100px; padding-top: 12px; border-top: 1px solid #262625; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.hw .big { height: 48px; line-height: 50px; }
+.bar { height: 10px; border: 1px solid #8C887F; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.bar i { display: block; width: 0; height: 100%; background: #E8E4D8; }
+#m-mac .st { margin-top: 6px; }
+
 #sync { height: 23px; line-height: 23px; padding: 0 12px; border-top: 1px solid #3A3A38; font-size: 9px; letter-spacing: 1px; color: #8C887F; white-space: nowrap; overflow: hidden; }
 #sync.err { color: #FF3B30; }
 #tabs { height: 44px; border-top: 1px solid #3A3A38; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.tab { float: left; width: 80px; height: 43px; line-height: 43px; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; border-left: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.tab { float: left; width: 64px; height: 43px; line-height: 43px; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; border-left: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
 #tab-desk { border-left: 0; }
 .tab.cur { color: #E8E4D8; border-top: 2px solid #E8E4D8; line-height: 39px; }
 .tab.on, .tile.on { background: #161615; }
@@ -166,7 +173,7 @@ body { overflow-x: hidden; }
   #head { height: 24px; line-height: 24px; }
   .view { height: 232px; }
   #sync { height: 18px; line-height: 18px; }
-  .tab { width: 25%; }
+  .tab { width: 20%; }
 
   /* DESK: clock on the left, 2x2 tiles across the rest */
   #clockwrap { float: left; width: 220px; height: 232px; padding-top: 6px; border-right: 1px solid #3A3A38; }
@@ -202,4 +209,9 @@ body { overflow-x: hidden; }
   #m-eneba .fix { top: 69px; }
   #en-res { top: 97px; }
   #m-eneba .note { top: 177px; }
+
+  /* MAC: the three gauges side by side */
+  #mac-g { overflow: hidden; }
+  .hw { float: left; width: 32%; margin-right: 2%; }
+  #mac-g .hw + .hw + .hw { margin-right: 0; }
 }

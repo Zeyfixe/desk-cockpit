@@ -123,10 +123,24 @@
       <div class="note">COST = TRY &times; (1 &minus; DISCOUNT) &divide; RATE &times; 1.05</div>
     </div>
   </div>
+
+  <div class="view" id="v-mac">
+    <div class="mod last" id="m-mac">
+      <div class="mh"><span class="mt">MAC &middot; HARDWARE</span></div>
+      <div id="mac-g">
+        <div class="hw"><div class="lab">CPU LOAD</div><div class="big" id="mac-cpu">--</div><div class="bar"><i id="mac-cpu-bar"></i></div></div>
+        <div class="hw"><div class="lab">RAM USED</div><div class="big" id="mac-ram">--</div><div class="bar"><i id="mac-ram-bar"></i></div></div>
+        <div class="hw"><div class="lab">BATTERY</div><div class="big" id="mac-bat">--</div><div class="bar"><i id="mac-bat-bar"></i></div></div>
+      </div>
+      <div class="fix"><span class="rl">POWER</span><span class="fv" id="mac-pow">--</span></div>
+      <div class="fix"><span class="rl">HOST &middot; EVERY 2.5 S</span><span class="fv" id="mac-host">&nbsp;</span></div>
+      <div class="st" id="mac-st"><i class="dot"></i><span>CONNECTING</span></div>
+    </div>
+  </div>
   </div>
 
   <div id="sync">SYNC &ndash;</div>
-  <div id="tabs"><div class="tab" id="tab-desk">DESK</div><div class="tab" id="tab-gland">GLAND</div><div class="tab" id="tab-eneba">ENEBA</div><div class="tab" id="tab-refresh">REFRESH</div></div>
+  <div id="tabs"><div class="tab" id="tab-desk">DESK</div><div class="tab" id="tab-gland">GLAND</div><div class="tab" id="tab-eneba">ENEBA</div><div class="tab" id="tab-mac">MAC</div><div class="tab" id="tab-refresh">REFRESH</div></div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/clock.js"></script>
@@ -134,6 +148,7 @@
 <script src="js/rail.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/eneba.js"></script>
+<script src="js/mac.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

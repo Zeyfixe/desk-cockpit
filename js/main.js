@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TABS = ['desk', 'gland', 'eneba'];
+  var TABS = ['desk', 'gland', 'eneba', 'mac'];
 
   function show(name) {
     var i;
@@ -24,7 +24,7 @@
     var i;
     for (i = 0; i < TABS.length; i++) { bind(TABS[i]); }
     DC.tap(DC.$('tab-refresh'), DC.refresh);
-    show(last === 'gland' || last === 'eneba' ? last : 'desk');
+    show(last === 'gland' || last === 'eneba' || last === 'mac' ? last : 'desk');
     DC.start();
   }());
 }());
