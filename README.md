@@ -2,7 +2,7 @@
 
 Minimalist Swiss desk dashboard for an iPhone 5 (320x568) on iOS 10 Safari. Static site, no build step.
 
-Three views behind a bottom tab bar (DESK, GLAND, ENEBA) plus a REFRESH button; each view fits 320x568 without scrolling.
+Three views behind a bottom tab bar (DESK, GLAND, ENEBA) plus a REFRESH button; each view fits 320x568 without scrolling. In landscape (568x320) a CSS media query stretches the layout to the full width: clock beside the four tiles, both train directions side by side with the weather strip below, calculator inputs beside the result.
 
 - **DESK**: SBB/CFF station clock in SVG (red lollipop second hand sweeps in 58.5 s, pauses at 12, minute hand jumps), USD/CHF, EUR/CHF, CHF/TRY, S&P 500.
 - **GLAND**: next three trains towards Geneva and towards Lausanne from Gland station (time, line, delay, quai, minutes left), weather for Gland (temperature, high/low, rain probability over the next 3 hours).
@@ -45,7 +45,7 @@ Open the site in Safari, Share, Add to Home Screen. It launches full screen (`ap
 ```sh
 python3 -m http.server 8000        # then open http://localhost:8000
 sh tests/check_es5.sh              # parses js/*.js as ES5, greps for ES6+ APIs and unsupported CSS
-python3 tests/run.py               # Playwright WebKit at 320x568: live APIs, fallback, offline, no data, stale, calculator
+python3 tests/run.py               # Playwright WebKit at 320x568 and 568x320: live APIs, fallback, offline, no data, stale, calculator
 ```
 
 The tests run in current WebKit, not the 2016 engine; ES5 compliance is enforced statically.

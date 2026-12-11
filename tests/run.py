@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Layout, live-API and failure-state tests in Playwright WebKit at 320x568.
+"""Layout, live-API and failure-state tests in Playwright WebKit at 320x568 and 568x320 (landscape).
 ES5 syntax and API use are checked statically by tests/check_es5.sh.
 The live checks call the real endpoints, so they need network access."""
 import functools, http.server, json, os, socketserver, sys, threading, time
@@ -178,6 +178,31 @@ with sync_playwright() as p:
         else:
             check("fonts: bundled JetBrains Mono 400 and 700 load over HTTP", st == ["loaded", "loaded"] and sorted(got) == ["jetbrains-mono-latin-400-normal.woff2", "jetbrains-mono-latin-700-normal.woff2"], (st, got))
         views(pg, name)
+
+    # 8. landscape 568x320: full width used, nothing clipped or overlapping
+    LAND = """(v) => {
+      function r(id) { var b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }
+      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), spx: r('t-spx'), ge: r('rail-ge'), ls: r('rail-ls'), wx: r('m-wx'), wxst: r('wx-st'),
+        tryrow: r('en-try'), ref: r('en-ref'), rate: r('en-raterow'), res: r('en-res'), note: document.querySelector('#m-eneba .note').getBoundingClientRect().bottom, refresh: r('tab-refresh'), view: r('v-' + v) };
+    }"""
+    pg = b.new_context(viewport={"width": 568, "height": 320}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(URL)
+    settle(pg, "document.getElementById('sync').textContent.indexOf('ALL SOURCES OK') === 0")
+    for v in ("desk", "gland", "eneba"):
+        pg.tap("#tab-" + v)
+        pg.wait_for_timeout(150)
+        s = pg.evaluate(SNAP); g = pg.evaluate(LAND, v)
+        check("landscape: " + v + " view fits 568x320, no overflow", s["over"] == [] and s["clip"] == [] and s["small"] == [] and s["docW"] <= 568 and s["docH"] <= 320,
+              (s["over"], s["clip"], s["small"], s["docW"], s["docH"]))
+        check("landscape: " + v + " spans the full width", g["app"][0] == 0 and g["app"][2] == 568 and g["refresh"][2] == 568 and g["refresh"][3] == 320, (g["app"], g["refresh"]))
+        if v == "desk":
+            check("landscape: clock left, tiles to the right edge", g["clock"][2] <= g["tiles"][0] and g["tiles"][2] == 568 and g["spx"][2] == 568 and g["spx"][3] <= g["view"][3], g)
+        if v == "gland":
+            check("landscape: directions side by side, weather below", g["ge"][1] == g["ls"][1] and g["ge"][2] + 12 <= g["ls"][0] and g["ls"][2] <= 568 and g["wx"][1] >= max(g["ge"][3], g["ls"][3]) and g["wx"][3] <= g["view"][3], g)
+        if v == "eneba":
+            check("landscape: inputs left, result right", g["tryrow"][2] <= g["rate"][0] and g["ref"][0] == g["tryrow"][0] and g["ref"][1] == g["tryrow"][1] + 98 and g["ref"][3] <= g["view"][3] and g["res"][2] <= 568 and g["note"] <= g["view"][3], g)
+        pg.screenshot(path=os.path.join(OUT, "8-landscape-" + v + ".png"))
 
     check("no JS errors", errs == [], errs)
     b.close()

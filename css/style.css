@@ -1,4 +1,4 @@
-/* Target: iOS 10 Safari, 320x568. No grid, no custom properties, no gap.
+/* Target: iOS 10 Safari, 320x568 portrait and 568x320 landscape. No grid, no custom properties, no gap.
    Monochrome monospace theme: black, bone white #E8E4D8, greys; 1px rules, 3px accent bars.
    Red and green are kept only as signals (clock second hand, delays, failures, profit badge). */
 @font-face {
@@ -159,3 +159,47 @@ body { overflow-x: hidden; }
 .tab.cur { color: #E8E4D8; border-top: 2px solid #E8E4D8; line-height: 39px; }
 .tab.on, .tile.on { background: #161615; }
 .mt { display: inline-block; height: 10px; line-height: 10px; padding-left: 8px; border-left: 3px solid #E8E4D8; }
+
+/* Landscape, 568x320: full width, modules side by side. Portrait rules above are untouched. */
+@media screen and (orientation: landscape) and (min-width: 480px) and (max-height: 420px) {
+  #app { width: auto; margin: 0; padding-top: 0; }
+  #head { height: 24px; line-height: 24px; }
+  .view { height: 232px; }
+  #sync { height: 18px; line-height: 18px; }
+  .tab { width: 25%; }
+
+  /* DESK: clock on the left, 2x2 tiles across the rest */
+  #clockwrap { float: left; width: 220px; height: 232px; padding-top: 6px; border-right: 1px solid #3A3A38; }
+  #tiles { border-top: 0; }
+  .tile { width: 50%; height: 116px; padding: 12px 10px 0 12px; }
+  .val { font-size: 28px; }
+
+  /* GLAND: both directions side by side, weather as one strip below */
+  .mod { position: relative; }
+  #m-rail .dir, #rail-ge { width: 47%; }
+  #rail-ge + .dir, #rail-ls { position: absolute; right: 12px; }
+  #rail-ge + .dir { top: 24px; }
+  #rail-ls { top: 46px; }
+  .dep { height: 31px; line-height: 31px; }
+  .dt { width: 46px; }
+  .dr { width: 52px; }
+  #wx-body { height: 38px; padding: 0; }
+  #wx-icon { width: 30px; height: 30px; margin: 4px 10px 0 0; }
+  #wx-temp { width: 96px; height: 38px; line-height: 38px; font-size: 24px; }
+  #wx-side { padding-top: 0; }
+  #wx-side div { float: left; height: 38px; line-height: 38px; margin-right: 18px; }
+  #wx-st { position: absolute; top: 2px; right: 12px; }
+
+  /* ENEBA: inputs on the left, rate and result on the right */
+  #en-pre, .row { width: 48%; height: 48px; }
+  .row { line-height: 48px; }
+  .row input, .pre { margin-top: 2px; }
+  .row input { width: 108px; }
+  .pre { width: 30%; margin-right: 5%; }
+  .row.two .rl { padding-top: 10px; }
+  #en-raterow, #m-eneba .fix, #en-res, #m-eneba .note { position: absolute; right: 12px; width: 48%; }
+  #en-raterow { top: 24px; }
+  #m-eneba .fix { top: 69px; }
+  #en-res { top: 97px; }
+  #m-eneba .note { top: 177px; }
+}
