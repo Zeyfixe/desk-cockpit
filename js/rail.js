@@ -127,10 +127,13 @@
       '%20' + DC.pad(d.getHours()) + ':' + DC.pad(d.getMinutes()), function (j) {
       var got = null;
       var before = merged().length;
+      var i;
       try { got = parse(j); } catch (e) { got = null; }
       busy = false;
       if (got) {
-        more = more.concat(got);
+        for (i = 0; i < got.length; i++) {
+          if (got[i].t <= DC.now() + AHEAD_MS) { more.push(got[i]); } else { ended = true; }
+        }
         if (merged().length === before) { ended = true; }
       }
       DC.renderAll();
