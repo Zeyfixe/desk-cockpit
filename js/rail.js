@@ -146,13 +146,14 @@
 
   function go(step) {
     var max;
-    if (step === 0) {
+    if (step !== 0) {
+      max = most(counts(merged(), DC.now())) - 1;
+      off = Math.max(0, Math.min(off + step * PER_DIR, max - max % PER_DIR));
+    }
+    if (step === 0 || !off) {
       off = 0;
       more = [];
       ended = false;
-    } else {
-      max = most(counts(merged(), DC.now())) - 1;
-      off = Math.max(0, Math.min(off + step * PER_DIR, max - max % PER_DIR));
     }
     touched = DC.now();
     if (off) { extend(); }
