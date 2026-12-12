@@ -3,6 +3,7 @@
 ES5 syntax and API use are checked statically by tests/check_es5.sh.
 The live checks call the real endpoints, so they need network access."""
 import functools, http.server, json, os, socketserver, sys, threading, time
+from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -18,7 +19,7 @@ def check(name, cond, detail=""):
 SNAP = """() => {
   function t(id) { return document.getElementById(id).textContent; }
   function rows(id, sel) { var o = [], n = document.getElementById(id).querySelectorAll(sel), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,.fix,.big,.note,.badge,.pre,.hw,#sync,#wx-side div,#wx-temp'), i, e;
+  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.note,.badge,.pre,.hw,#sync,#wx-side div,#wx-temp'), i, e;
   for (i = 0; i < all.length; i++) { e = all[i]; if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) { over.push(e.id || e.className); } }
   var small = [], tg = document.querySelectorAll('.tab,.row input,.pre,#en-raterow'), r;
   for (i = 0; i < tg.length; i++) { r = tg[i].getBoundingClientRect(); if (tg[i].offsetParent && (r.width < 44 || r.height < 43)) { small.push(tg[i].id); } }
@@ -265,6 +266,78 @@ with sync_playwright() as p:
     s = pg.evaluate(SNAP)
     check("mac: landscape view fits 568x320, no overflow", s["over"] == [] and s["clip"] == [] and s["small"] == [] and s["docW"] <= 568 and s["docH"] <= 320, (s["over"], s["clip"], s["small"], s["docW"], s["docH"]))
     pg.screenshot(path=os.path.join(OUT, "9-mac-landscape.png"))
+
+    # 10. look-ahead pager on the GLAND view: mocked timetable, one train every 10 min for 6 h, alternating directions
+    T0 = int(time.time() // 60 * 60) + 300
+    TRAINS = [{"to": "Gen\u00e8ve" if i % 2 == 0 else "Lausanne", "category": "RE", "number": str(33 + i),
+               "stop": {"departureTimestamp": T0 + i * 600, "delay": 0, "platform": "1" if i % 2 == 0 else "2", "prognosis": {"platform": None}},
+               "passList": [{"station": {"id": "8501031"}}, {"station": {"id": "8501008" if i % 2 == 0 else "8501120"}}]} for i in range(36)]
+    asked = []
+    def board(r):
+        q = parse_qs(urlparse(r.request.url).query)
+        dt = q.get("datetime", [""])[0]
+        asked.append(dt)
+        if dt:
+            t = time.mktime(time.strptime(dt, "%Y-%m-%d %H:%M"))
+            out = [x for x in TRAINS if x["stop"]["departureTimestamp"] >= t][:30]
+        else:
+            out = TRAINS[:12]
+        r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps({"stationboard": out}))
+    NAV = """() => {
+      function t(id) { return document.getElementById(id).textContent; }
+      function shown(id) { return document.getElementById(id).offsetWidth > 0; }
+      function times(id) { var o = [], n = document.getElementById(id).querySelectorAll('.dt'), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
+      var v = document.getElementById('v-gland'), nb = document.querySelectorAll('.nb'), i, cs, flat = true;
+      for (i = 0; i < nb.length; i++) { cs = getComputedStyle(nb[i]); if (cs.borderTopLeftRadius !== '0px' || cs.borderTopWidth !== '1px' || cs.opacity !== '1') { flat = false; } }
+      cs = getComputedStyle(document.getElementById('rail-later'));
+      return { pg: t('rail-pg').replace(/\u00a0/g, ''), now: shown('rail-now'), early: shown('rail-early'), later: document.getElementById('rail-later').className,
+        ge: times('rail-ge'), ls: times('rail-ls'), to: document.querySelector('#rail-ls .dd').textContent, st: t('rail-st'),
+        clip: v.scrollHeight > v.clientHeight, navW: document.getElementById('rail-nav').scrollWidth <= document.getElementById('rail-nav').clientWidth,
+        stFits: document.getElementById('rail-st').scrollWidth <= document.getElementById('rail-st').clientWidth + 1,
+        flat: flat, border: cs.borderTopColor, bg: cs.backgroundColor, docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight };
+    }"""
+    def hm(i):
+        return time.strftime("%H:%M", time.localtime(T0 + i * 600))
+    for name, vp in (("10-ahead", (320, 568)), ("10-ahead-landscape", (568, 320))):
+        del asked[:]
+        pg = b.new_context(viewport={"width": vp[0], "height": vp[1]}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/transport.opendata.ch/**", board)
+        pg.goto(URL)
+        settle(pg, "document.getElementById('rail-st').textContent.indexOf('OPENDATA') > -1")
+        pg.tap("#tab-gland")
+        n = pg.evaluate(NAV)
+        check(name + ": live board shows only LATER", n["pg"] == "" and not n["now"] and not n["early"] and n["later"] == "nb" and n["ge"] == [hm(0), hm(2), hm(4)] and n["ls"] == [hm(1), hm(3), hm(5)], n)
+        check(name + ": flat 1px #E8E4D8 frame on black", n["flat"] and n["border"] == "rgb(232, 228, 216)" and n["bg"] == "rgb(0, 0, 0)", (n["border"], n["bg"]))
+        pg.tap("#rail-later")
+        pg.wait_for_function("document.getElementById('rail-pg').textContent.indexOf('4') > -1")
+        n = pg.evaluate(NAV)
+        check(name + ": LATER shows trains 4-6 of each direction", n["pg"] == "TRAINS 4\u20136" and n["now"] and n["early"] and n["ge"] == [hm(6), hm(8), hm(10)] and n["ls"] == [hm(7), hm(9), hm(11)], n)
+        check(name + ": pager fits while browsing", not n["clip"] and n["navW"] and n["stFits"] and n["docW"] <= vp[0] and n["docH"] <= vp[1], n)
+        pg.screenshot(path=os.path.join(OUT, name + ".png"))
+        pg.wait_for_function("document.getElementById('rail-later').className === 'nb'")
+        for k in range(2, 6):
+            pg.tap("#rail-later")
+            pg.wait_for_timeout(400)
+        n = pg.evaluate(NAV)
+        check(name + ": later pages are loaded past the live board, to the last train", n["pg"] == "TRAINS 16\u201318" and n["ge"] == [hm(30), hm(32), hm(34)] and n["ls"] == [hm(31), hm(33), hm(35)] and n["later"] == "nb off" and any(asked), (n, asked))
+        pg.tap("#rail-later")
+        pg.wait_for_timeout(200)
+        check(name + ": LATER is inert at the end", pg.evaluate(NAV)["pg"] == "TRAINS 16\u201318")
+        pg.tap("#rail-early")
+        pg.wait_for_timeout(200)
+        n = pg.evaluate(NAV)
+        check(name + ": EARLIER steps back one page", n["pg"] == "TRAINS 13\u201315" and n["ge"] == [hm(24), hm(26), hm(28)] and n["later"] == "nb", n)
+        pg.tap("#rail-now")
+        pg.wait_for_timeout(200)
+        n = pg.evaluate(NAV)
+        check(name + ": NOW returns to the live board", n["pg"] == "" and not n["now"] and not n["early"] and n["ge"] == [hm(0), hm(2), hm(4)], n)
+    pg.tap("#rail-later")
+    pg.wait_for_timeout(200)
+    check("ahead: browsing before the idle timeout", pg.evaluate(NAV)["pg"] == "TRAINS 4\u20136")
+    pg.wait_for_function("document.getElementById('rail-pg').textContent.indexOf('TRAINS') < 0", timeout=70000)
+    n = pg.evaluate(NAV)
+    check("ahead: returns to the live board after 45 s without a tap", not n["now"] and n["ge"][0] == hm(0), n)
 
     check("no JS errors", errs == [], errs)
     b.close()

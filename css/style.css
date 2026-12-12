@@ -93,6 +93,14 @@ body { overflow-x: hidden; }
 .dp { float: right; width: 48px; font-size: 10px; letter-spacing: 0.5px; }
 .dd { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 10px; letter-spacing: 0.5px; color: #A8A49A; }
 
+/* Look-ahead pager: flat 1px bone-white frames on black, shares its row with the status line */
+#rail-nav { height: 34px; border-top: 1px solid #262625; overflow: hidden; }
+#rail-nav .st { height: 34px; line-height: 34px; margin-top: 0; }
+.nb { float: right; height: 28px; line-height: 26px; margin: 3px 0 0 6px; padding: 0 9px; border: 1px solid #E8E4D8; background: #000000; color: #E8E4D8; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#rail-now, #rail-early { display: none; }
+.nb.on { background: #E8E4D8; color: #000000; }
+.nb.off { border-color: #3A3A38; background: #000000; color: #5C5A55; }
+
 #wx-body { height: 56px; padding: 12px 0 8px 0; overflow: hidden; }
 #wx-icon { float: left; width: 40px; height: 40px; margin: 4px 8px 0 0; }
 #wx-temp { float: left; width: 104px; height: 50px; line-height: 50px; font-size: 28px; font-weight: normal; letter-spacing: -1px; white-space: nowrap; }
@@ -187,7 +195,7 @@ body { overflow-x: hidden; }
   #rail-ge + .dir, #rail-ls { position: absolute; right: 12px; }
   #rail-ge + .dir { top: 24px; }
   #rail-ls { top: 46px; }
-  .dep { height: 31px; line-height: 31px; }
+  .dep { height: 25px; line-height: 25px; }
   .dt { width: 46px; }
   .dr { width: 52px; }
   #wx-body { height: 38px; padding: 0; }
