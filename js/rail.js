@@ -1,4 +1,5 @@
-/* Departures at Gland station (transport.opendata.ch): next trains calling at Geneve and at Lausanne. */
+/* Departures at Gland station (transport.opendata.ch): next trains calling at Geneve and at Lausanne.
+   LATER / EARLIER page through the following trains, three per direction; NOW (or 45 s without a tap) returns to the live board. */
 (function () {
   'use strict';
 
@@ -12,7 +13,14 @@
     '&fields[]=stationboard/stop/departureTimestamp&fields[]=stationboard/stop/delay' +
     '&fields[]=stationboard/stop/platform&fields[]=stationboard/stop/prognosis/platform' +
     '&fields[]=stationboard/passList/station/id';
+  var IDLE_MS = 45 * 1000;
+  var AHEAD_MS = 24 * 3600 * 1000;
   var rows = {};
+  var more = [];
+  var off = 0;
+  var touched = 0;
+  var busy = false;
+  var ended = false;
   var rail;
 
   function build() {
@@ -60,6 +68,100 @@
     return out;
   }
 
+  /* Live board followed by the later pages loaded on demand, without the runs both contain. */
+  function merged() {
+    var d = rail.state.data;
+    var out = d ? d.list.slice(0) : [];
+    var seen = {};
+    var i, k;
+    for (i = 0; i < out.length; i++) { seen[out[i].t + out[i].line + out[i].to] = 1; }
+    for (i = 0; i < more.length; i++) {
+      k = more[i].t + more[i].line + more[i].to;
+      if (!seen[k]) {
+        seen[k] = 1;
+        out.push(more[i]);
+      }
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  /* Trains still to leave, per direction. */
+  function counts(list, now) {
+    var c = {};
+    var i;
+    for (i = 0; i < DIRS.length; i++) { c[DIRS[i].key] = 0; }
+    for (i = 0; i < list.length; i++) {
+      if (list[i].t + list[i].delay * 60000 >= now - 30000) { c[list[i].dir]++; }
+    }
+    return c;
+  }
+
+  function least(c) {
+    var m = c[DIRS[0].key];
+    var i;
+    for (i = 1; i < DIRS.length; i++) { m = Math.min(m, c[DIRS[i].key]); }
+    return m;
+  }
+  function most(c) {
+    var m = 0;
+    var i;
+    for (i = 0; i < DIRS.length; i++) { m = Math.max(m, c[DIRS[i].key]); }
+    return m;
+  }
+
+  /* Loads the board after the last known train when fewer than two pages are left in a direction. */
+  function extend() {
+    var list = merged();
+    var now = DC.now();
+    var last, d;
+    if (busy || ended || !list.length || least(counts(list, now)) >= off + 3 * PER_DIR) { return; }
+    last = list[list.length - 1].t;
+    if (last > now + AHEAD_MS) {
+      ended = true;
+      return;
+    }
+    d = new Date(last);
+    busy = true;
+    DC.getJSON(URL + '&datetime=' + d.getFullYear() + '-' + DC.pad(d.getMonth() + 1) + '-' + DC.pad(d.getDate()) +
+      '%20' + DC.pad(d.getHours()) + ':' + DC.pad(d.getMinutes()), function (j) {
+      var got = null;
+      var before = merged().length;
+      try { got = parse(j); } catch (e) { got = null; }
+      busy = false;
+      if (got) {
+        more = more.concat(got);
+        if (merged().length === before) { ended = true; }
+      }
+      DC.renderAll();
+      if (got && off) { extend(); }
+    }, function () {
+      busy = false;
+      DC.renderAll();
+    });
+  }
+
+  function go(step) {
+    var max;
+    if (step === 0) {
+      off = 0;
+      more = [];
+      ended = false;
+    } else {
+      max = most(counts(merged(), DC.now())) - 1;
+      off = Math.max(0, Math.min(off + step * PER_DIR, max - max % PER_DIR));
+    }
+    touched = DC.now();
+    if (off) { extend(); }
+    DC.renderAll();
+  }
+
+  function bind(id, step) {
+    DC.tap(DC.$(id), function () {
+      if (DC.$(id).className.indexOf('off') < 0) { go(step); }
+    });
+  }
+
   rail = DC.register({
     key: 'rail',
     every: 60 * 1000,
@@ -81,14 +183,28 @@
     render: function () {
       var d = rail.state.data;
       var now = DC.now();
-      var i, j, n, x, r, real, mins, changed;
+      var list, i, j, n, skip, x, r, real, mins, changed;
+      if (off && now - touched > IDLE_MS) {
+        off = 0;
+        more = [];
+        ended = false;
+      }
+      list = merged();
       DC.setStatus(DC.$('rail-st'), rail);
+      DC.text(DC.$('rail-pg'), off ? 'TRAINS ' + (off + 1) + '\u2013' + (off + PER_DIR) : '');
+      DC.$('rail-now').style.display = DC.$('rail-early').style.display = off ? 'block' : 'none';
+      DC.$('rail-later').className = most(counts(list, now)) > off + PER_DIR ? 'nb' : 'nb off';
       for (i = 0; i < DIRS.length; i++) {
         n = 0;
-        for (j = 0; d && j < d.list.length && n < PER_DIR; j++) {
-          x = d.list[j];
+        skip = off;
+        for (j = 0; j < list.length && n < PER_DIR; j++) {
+          x = list[j];
           real = x.t + x.delay * 60000;
           if (x.dir !== DIRS[i].key || real < now - 30000) { continue; }
+          if (skip > 0) {
+            skip--;
+            continue;
+          }
           r = rows[x.dir][n++];
           mins = Math.max(0, Math.round((real - now) / 60000));
           changed = x.npl && x.npl !== x.pl;
@@ -105,7 +221,7 @@
           DC.text(r.t, '\u2013');
           DC.text(r.ln, '');
           r.ln.className = 'dl';
-          DC.text(r.to, d ? 'NO DEPARTURE LISTED' : '');
+          DC.text(r.to, d ? (off && busy ? 'LOADING' : 'NO DEPARTURE LISTED') : '');
           DC.text(r.pl, '');
           DC.text(r.rm, '');
         }
@@ -114,4 +230,7 @@
   });
 
   build();
+  bind('rail-later', 1);
+  bind('rail-early', -1);
+  bind('rail-now', 0);
 }());
