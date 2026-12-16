@@ -1,4 +1,4 @@
-/* DESK status card: PIERCE & PIERCE operational protocol. Static status, one focus line shown at a time, changed every 20 s. No network. */
+/* DESK business card: PIERCE & PIERCE. Static status, one focus line shown at a time, changed every 20 s. No network. */
 (function () {
   'use strict';
 
