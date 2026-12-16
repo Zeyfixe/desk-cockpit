@@ -19,16 +19,15 @@ def check(name, cond, detail=""):
 SNAP = """() => {
   function t(id) { return document.getElementById(id).textContent; }
   function rows(id, sel) { var o = [], n = document.getElementById(id).querySelectorAll(sel), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.note,.badge,.pre,.hw,#sync,#wx-side div,#wx-temp'), i, e;
+  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.hw,#sync,#wx-side div,#wx-temp'), i, e;
   for (i = 0; i < all.length; i++) { e = all[i]; if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) { over.push(e.id || e.className); } }
-  var small = [], tg = document.querySelectorAll('.tab,.row input,.pre,#en-raterow'), r;
+  var small = [], tg = document.querySelectorAll('.tab'), r;
   for (i = 0; i < tg.length; i++) { r = tg[i].getBoundingClientRect(); if (tg[i].offsetParent && (r.width < 44 || r.height < 43)) { small.push(tg[i].id); } }
-  var views = ['desk', 'gland', 'eneba', 'mac'], clip = [];
+  var views = ['desk', 'gland', 'mac'], clip = [];
   for (i = 0; i < views.length; i++) { e = document.getElementById('v-' + views[i]); if (e.scrollHeight > e.clientHeight) { clip.push(views[i]); } }
-  return { usd: t('t-usd'), tryv: document.getElementById('t-try').children[1].textContent, spx: t('t-spx'),
+  return { usd: t('t-usd'), eur: t('t-eur'), cff: rows('cff-rows', '.dep'), cffst: t('cff-st'), cffhead: document.querySelector('#m-cff .mt').textContent,
     rail: t('rail-st'), ge: rows('rail-ge', '.dep'), ls: rows('rail-ls', '.dep'),
     wx: t('wx-st'), temp: t('wx-temp'), hilo: t('wx-hilo'), rain: t('wx-rain'), label: t('wx-label'),
-    badge: t('en-badge'), bcls: document.getElementById('en-badge').className, rate: t('en-rate'), cost: t('en-cost'), margin: t('en-margin'), pct: t('en-pct'), enst: t('en-st'),
     sync: t('sync'), over: over, small: small, clip: clip,
     docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight,
     ticks: document.getElementById('ticks').childNodes.length, sh: document.getElementById('sh').getAttribute('transform') };
@@ -45,7 +44,7 @@ def settle(page, cond, timeout=45000):
     page.wait_for_function("document.getElementById('sync').textContent.indexOf('SYNCING') < 0 && (" + cond + ")", timeout=timeout)
 
 def views(page, prefix):
-    for v in ("desk", "gland", "eneba", "mac"):
+    for v in ("desk", "gland", "mac"):
         page.tap("#tab-" + v)
         page.wait_for_timeout(150)
         s = page.evaluate(SNAP)
@@ -66,57 +65,24 @@ with sync_playwright() as p:
     settle(page, "document.getElementById('sync').textContent.indexOf('SYNC \u2013') < 0")
     s = page.evaluate(SNAP); print(json.dumps(s, ensure_ascii=False))
     check("live: all sources ok", s["sync"].startswith("ALL SOURCES OK"), s["sync"])
-    check("live: FX plausible with source", "FRANKFURTER" in s["usd"] and 5 < float(s["tryv"]) < 500, s["usd"])
-    check("live: S&P with source", "YAHOO/REPO" in s["spx"], s["spx"])
+    check("live: FX with source", "FRANKFURTER" in s["usd"] and "FRANKFURTER" in s["eur"], (s["usd"], s["eur"]))
+    gone = page.evaluate("() => { var ids = ['t-try', 't-spx', 'v-eneba', 'tab-eneba', 'm-eneba', 'en-try'], o = [], i; for (i = 0; i < ids.length; i++) { if (document.getElementById(ids[i])) { o.push(ids[i]); } } return [o, document.querySelectorAll('.tab').length, document.querySelectorAll('.tile').length, /eneba|s&p|\\bTRY\\b/i.test(document.body.textContent)]; }")
+    check("removed: no ENEBA tab or view, no CHF/TRY or S&P 500 tile", gone == [[], 4, 2, False], gone)
+    check("live: DESK CFF Gland board, three departures with line, destination, quai and time left",
+          "OPENDATA.CH" in s["cffst"] and "LIVE" in s["cffhead"] and len(s["cff"]) == 3 and all("QUAI" in r and ("MIN" in r or "NOW" in r or "H" in r) and r[2] == ":" for r in s["cff"]), (s["cffhead"], s["cffst"], s["cff"]))
     check("live: departures both directions with quai and minutes", "OPENDATA.CH" in s["rail"] and all("QUAI" in r and ("MIN" in r or "NOW" in r or "H" in r) for r in s["ge"] + s["ls"]) and len(s["ge"]) == 3 and len(s["ls"]) == 3, (s["ge"], s["ls"]))
     check("live: weather temp, high/low, rain 3h", "OPEN-METEO" in s["wx"] and "\u00b0" in s["temp"] and "HIGH" in s["hilo"] and "%" in s["rain"] and s["label"].strip() != "", (s["temp"], s["hilo"], s["rain"], s["label"]))
     FONT = "'12px JetBrains Mono'"
-    fonts = page.evaluate("() => [document.fonts.check(" + FONT + "), document.fonts.check(" + FONT.replace("12px", "bold 12px") + "), getComputedStyle(document.body).fontFamily, getComputedStyle(document.getElementById('en-try')).fontFamily]")
-    check("theme: JetBrains Mono loaded, monospace stack on body and inputs", fonts[0] and fonts[1] and all("JetBrains Mono" in f and "Courier New" in f and f.endswith("monospace") for f in fonts[2:]), fonts)
+    fonts = page.evaluate("() => [document.fonts.check(" + FONT + "), document.fonts.check(" + FONT.replace("12px", "bold 12px") + "), getComputedStyle(document.body).fontFamily, getComputedStyle(document.querySelector('#cff-rows .dep')).fontFamily]")
+    check("theme: JetBrains Mono loaded, monospace stack on body and departure rows", fonts[0] and fonts[1] and all("JetBrains Mono" in f and "Courier New" in f and f.endswith("monospace") for f in fonts[2:]), fonts)
     bg = page.evaluate("() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color]")
     check("theme: bone white on black", bg == ["rgb(0, 0, 0)", "rgb(232, 228, 216)"], bg)
+    flat = page.evaluate("() => { var n = document.querySelectorAll('#m-cff, #m-cff *'), bad = [], i, c; for (i = 0; i < n.length; i++) { c = getComputedStyle(n[i]); if (c.borderTopLeftRadius !== '0px' || c.opacity !== '1' || c.boxShadow !== 'none' || c.backgroundImage !== 'none' || (c.webkitBackdropFilter || 'none') !== 'none' || c.filter !== 'none') { bad.push(n[i].id || n[i].className); } } return bad; }")
+    check("theme: CFF board flat, no radius, shadow, gradient, blur or transparency", flat == [], flat)
     check("clock: 60 ticks", s["ticks"] == 60)
     page.wait_for_timeout(1200)
     check("clock: second hand moves", page.evaluate(SNAP)["sh"] != s["sh"])
     views(page, "1-live")
-
-    # 2. Eneba calculator at the live rate, then at a fixed rate of 50 TRY per CHF
-    page.tap("#tab-eneba")
-    page.fill("#en-try", "1500"); page.fill("#en-disc", "12"); page.fill("#en-ref", "29.90")
-    s = page.evaluate(SNAP)
-    cost = 1500 * 0.88 / float(s["tryv"]) * 1.05
-    check("eneba: cost and net saved at live rate", abs(float(s["cost"]) - cost) < 0.006 and abs(float(s["margin"].replace("+", "")) - (29.90 - cost)) < 0.011 and s["rate"] == s["tryv"], (s["cost"], s["margin"], s["pct"]))
-    check("eneba: rate source and timestamp shown", "FRANKFURTER" in s["enst"] and "RATE " in s["enst"], s["enst"])
-
-    page.route("**/api.frankfurter.dev/**", lambda r: r.fulfill(status=200, content_type="application/json",
-               body=json.dumps({"base": "CHF", "date": time.strftime("%Y-%m-%d", time.gmtime()), "rates": {"USD": 1.16, "EUR": 1.07, "TRY": 50}})))
-    page.tap("#en-raterow")
-    page.wait_for_function("document.getElementById('en-rate').textContent === '50.00'")
-    check("eneba: tapping the rate row refreshes the rate", True)
-    page.fill("#en-disc", "0")
-    for n, c in (("250", "5.25"), ("500", "10.50"), ("1000", "21.00")):
-        page.tap("#en-p" + n)
-        s = page.evaluate(SNAP)
-        check("eneba: preset " + n, page.input_value("#en-try") == n and s["cost"] == c and "cur" in page.get_attribute("#en-p" + n, "class"), s["cost"])
-    for ref, cls, txt, pct in (("23.40", "good", "PROFITABLE", "10.3%"), ("23.30", "bad", "BELOW 10%", "9.9%"),
-                               ("23.3333", "edge", "AT 10% LIMIT", "10.0% \u00b7 NOT ABOVE"), ("30", "good", "PROFITABLE", "30.0%")):
-        page.fill("#en-ref", ref)
-        s = page.evaluate(SNAP)
-        check("eneba: badge at Apple CH " + ref, cls in s["bcls"] and s["badge"] == txt and pct in s["pct"], (s["bcls"], s["badge"], s["pct"], s["margin"]))
-        page.screenshot(path=os.path.join(OUT, "2-badge-" + cls + ".png"))
-    check("eneba: net saved = Apple CH - cost", s["margin"] == "+9.00", s["margin"])
-    page.fill("#en-disc", "20")
-    s = page.evaluate(SNAP)
-    check("eneba: discount applied before fee", s["cost"] == "16.80" and s["margin"] == "+13.20", (s["cost"], s["margin"]))
-    page.fill("#en-ref", "5")
-    s = page.evaluate(SNAP)
-    check("eneba: loss shown red", s["margin"].startswith("\u2212") and "dn" in page.get_attribute("#en-margin", "class") and "bad" in s["bcls"], (s["margin"], s["badge"]))
-    page.fill("#en-ref", "")
-    s = page.evaluate(SNAP)
-    check("eneba: no Apple price, no badge", s["badge"] == "\u2013" and "ENTER THE APPLE CH PRICE" in s["pct"], (s["badge"], s["pct"]))
-    page.fill("#en-ref", "30"); page.fill("#en-disc", "0")
-    page.unroute("**/api.frankfurter.dev/**")
-    views(page, "2-eneba")
 
     # 3. primary FX down -> next source
     page.route("**/api.frankfurter.dev/**", lambda r: r.abort())
@@ -129,9 +95,9 @@ with sync_playwright() as p:
     page.reload()
     settle(page, "document.getElementById('sync').textContent.indexOf('OFFLINE') === 0", 90000)
     s = page.evaluate(SNAP); print(json.dumps(s, ensure_ascii=False))
-    check("offline: every module shows cached data", all("OFFLINE \u00b7 CACHED" in s[k] for k in ("usd", "spx", "rail", "wx", "enst")), s["sync"])
+    check("offline: every module shows cached data", all("OFFLINE \u00b7 CACHED" in s[k] for k in ("usd", "eur", "rail", "cffst", "wx")), s["sync"])
     check("offline: departures and weather kept", "QUAI" in s["ge"][0] and "\u00b0" in s["temp"])
-    check("offline: eneba inputs kept, rate flagged", "RATE NOT LIVE" in s["pct"] and s["cost"] != "\u2013", s["pct"])
+    check("offline: DESK board keeps cached departures, not marked LIVE", "QUAI" in s["cff"][0] and "LIVE" not in s["cffhead"], (s["cffhead"], s["cff"]))
     views(page, "4-offline")
 
     # 5. garbage payloads, nothing cached
@@ -141,19 +107,20 @@ with sync_playwright() as p:
     page.reload()
     settle(page, "document.getElementById('sync').textContent.indexOf('OFFLINE') === 0", 90000)
     s = page.evaluate(SNAP); print(json.dumps(s, ensure_ascii=False))
-    check("no data: every module says so", all("NO DATA" in s[k] for k in ("usd", "spx", "rail", "wx", "enst")))
-    check("no data: placeholders, calculator disabled", s["temp"] == "\u2013" and "NO RATE" in s["pct"], (s["temp"], s["pct"]))
+    check("no data: every module says so", all("NO DATA" in s[k] for k in ("usd", "eur", "rail", "cffst", "wx")))
+    check("no data: placeholders", s["temp"] == "\u2013" and all(r.replace("\u00a0", "") == "\u2013" for r in s["cff"]), (s["temp"], s["cff"]))
     views(page, "5-nodata")
 
-    # 6. valid but odd payloads: no trains listed, stale quote
+    # 6. valid but odd payloads: no trains listed, stale FX rate
     page.unroute("**/*")
     page.route("**/transport.opendata.ch/**", lambda r: r.fulfill(status=200, content_type="application/json", body='{"stationboard":[]}'))
-    page.route("**/data/spx.json*", lambda r: r.fulfill(status=200, content_type="application/json", body='{"price":7000.1,"previousClose":6900,"marketTime":%d}' % (time.time() - 40 * 86400)))
+    page.route("**/api.frankfurter.dev/**", lambda r: r.fulfill(status=200, content_type="application/json",
+               body=json.dumps({"base": "CHF", "date": time.strftime("%Y-%m-%d", time.gmtime(time.time() - 41 * 86400)), "rates": {"USD": 1.16, "EUR": 1.07}})))
     page.reload()
-    settle(page, "document.getElementById('t-spx').textContent.indexOf('STALE') > -1 && document.getElementById('rail-st').textContent.indexOf('OPENDATA') > -1")
+    settle(page, "document.getElementById('t-usd').textContent.indexOf('STALE') > -1 && document.getElementById('rail-st').textContent.indexOf('OPENDATA') > -1")
     s = page.evaluate(SNAP)
-    check("stale S&P flagged", "STALE 40D" in s["spx"], s["spx"])
-    check("empty board handled", "NO DEPARTURE LISTED" in s["ge"][0], s["ge"])
+    check("stale FX rate flagged", any("STALE %dD" % d in s["usd"] and "STALE %dD" % d in s["eur"] for d in (40, 41)), s["usd"])
+    check("empty board handled", "NO DEPARTURE LISTED" in s["ge"][0] and "NO DEPARTURE LISTED" in s["cff"][0], (s["ge"], s["cff"]))
     views(page, "6-odd")
 
     # 7. fonts. This machine has JetBrains Mono installed, so local() is stripped from the CSS
@@ -183,14 +150,14 @@ with sync_playwright() as p:
     # 8. landscape 568x320: full width used, nothing clipped or overlapping
     LAND = """(v) => {
       function r(id) { var b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }
-      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), spx: r('t-spx'), ge: r('rail-ge'), ls: r('rail-ls'), wx: r('m-wx'), wxst: r('wx-st'),
-        tryrow: r('en-try'), ref: r('en-ref'), rate: r('en-raterow'), res: r('en-res'), note: document.querySelector('#m-eneba .note').getBoundingClientRect().bottom, refresh: r('tab-refresh'), view: r('v-' + v) };
+      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), eur: r('t-eur'), cff: r('m-cff'), ge: r('rail-ge'), ls: r('rail-ls'), wx: r('m-wx'), wxst: r('wx-st'),
+        refresh: r('tab-refresh'), view: r('v-' + v) };
     }"""
     pg = b.new_context(viewport={"width": 568, "height": 320}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(URL)
     settle(pg, "document.getElementById('sync').textContent.indexOf('ALL SOURCES OK') === 0")
-    for v in ("desk", "gland", "eneba", "mac"):
+    for v in ("desk", "gland", "mac"):
         pg.tap("#tab-" + v)
         pg.wait_for_timeout(150)
         s = pg.evaluate(SNAP); g = pg.evaluate(LAND, v)
@@ -198,11 +165,9 @@ with sync_playwright() as p:
               (s["over"], s["clip"], s["small"], s["docW"], s["docH"]))
         check("landscape: " + v + " spans the full width", g["app"][0] == 0 and g["app"][2] == 568 and g["refresh"][2] == 568 and g["refresh"][3] == 320, (g["app"], g["refresh"]))
         if v == "desk":
-            check("landscape: clock left, tiles to the right edge", g["clock"][2] <= g["tiles"][0] and g["tiles"][2] == 568 and g["spx"][2] == 568 and g["spx"][3] <= g["view"][3], g)
+            check("landscape: clock left, tiles over the CFF board to the right edge", g["clock"][2] <= g["tiles"][0] and g["tiles"][2] == 568 and g["eur"][2] == 568 and g["clock"][2] <= g["cff"][0] and g["cff"][2] == 568 and g["cff"][1] >= g["eur"][3] and g["cff"][3] <= g["view"][3], g)
         if v == "gland":
             check("landscape: directions side by side, weather below", g["ge"][1] == g["ls"][1] and g["ge"][2] + 12 <= g["ls"][0] and g["ls"][2] <= 568 and g["wx"][1] >= max(g["ge"][3], g["ls"][3]) and g["wx"][3] <= g["view"][3], g)
-        if v == "eneba":
-            check("landscape: inputs left, result right", g["tryrow"][2] <= g["rate"][0] and g["ref"][0] == g["tryrow"][0] and g["ref"][1] == g["tryrow"][1] + 98 and g["ref"][3] <= g["view"][3] and g["res"][2] <= 568 and g["note"] <= g["view"][3], g)
         pg.screenshot(path=os.path.join(OUT, "8-landscape-" + v + ".png"))
 
     # 9. Mac hardware monitor: live values, partial payload, dropped connection, garbage; the other modules keep working
@@ -270,7 +235,7 @@ with sync_playwright() as p:
     # 10. look-ahead pager on the GLAND view: mocked timetable, one train every 10 min for 6 h, alternating directions
     T0 = int(time.time() // 60 * 60) + 300
     TRAINS = [{"to": "Gen\u00e8ve" if i % 2 == 0 else "Lausanne", "category": "RE", "number": str(33 + i),
-               "stop": {"departureTimestamp": T0 + i * 600, "delay": 0, "platform": "1" if i % 2 == 0 else "2", "prognosis": {"platform": None}},
+               "stop": {"departureTimestamp": T0 + i * 600, "delay": 4 if i == 1 else 0, "platform": "1" if i % 2 == 0 else "2", "prognosis": {"platform": "3" if i == 1 else None}},
                "passList": [{"station": {"id": "8501031"}}, {"station": {"id": "8501008" if i % 2 == 0 else "8501120"}}]} for i in range(36)]
     asked = []
     def board(r):
@@ -296,6 +261,17 @@ with sync_playwright() as p:
         stFits: document.getElementById('rail-st').scrollWidth <= document.getElementById('rail-st').clientWidth + 1,
         flat: flat, border: cs.borderTopColor, bg: cs.backgroundColor, docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight };
     }"""
+    CFF = """() => {
+      function col(c) { var o = [], n = document.querySelectorAll('#cff-rows .' + c), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
+      var late = [], n = document.querySelectorAll('#cff-rows .dep'), i, m = document.getElementById('m-cff'), v = document.getElementById('v-desk'), fits = v.scrollHeight <= v.clientHeight && m.scrollHeight <= m.clientHeight, h = document.querySelector('#m-cff .mh');
+      for (i = 0; i < n.length; i++) {
+        late.push([n[i].querySelector('.dl').className.indexOf('late') > -1, n[i].querySelector('.dp').className.indexOf('late') > -1]);
+        if (n[i].scrollWidth > n[i].clientWidth + 1 || n[i].querySelector('.dd').getBoundingClientRect().width < 60) { fits = false; }
+      }
+      if (document.getElementById('cff-st').getBoundingClientRect().top !== h.getBoundingClientRect().top || h.scrollWidth > h.clientWidth + 1) { fits = false; }
+      return { t: col('dt'), ln: col('dl'), to: col('dd'), pl: col('dp'), rm: col('dr'), late: late, fits: fits, st: document.getElementById('cff-st').textContent, head: document.querySelector('#m-cff .mt').textContent,
+        docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight };
+    }"""
     def hm(i):
         return time.strftime("%H:%M", time.localtime(T0 + i * 600))
     for name, vp in (("10-ahead", (320, 568)), ("10-ahead-landscape", (568, 320))):
@@ -305,6 +281,11 @@ with sync_playwright() as p:
         pg.route("**/transport.opendata.ch/**", board)
         pg.goto(URL)
         settle(pg, "document.getElementById('rail-st').textContent.indexOf('OPENDATA') > -1")
+        c = pg.evaluate(CFF)
+        check(name + ": DESK board lists the next three departures of either direction", c["t"] == [hm(0), hm(1), hm(2)] and c["to"] == ["GEN\u00c8VE", "LAUSANNE", "GEN\u00c8VE"] and c["ln"][0] == "RE33" and c["pl"][0] == "QUAI 1" and c["rm"][0] in ("4 MIN", "5 MIN"), c)
+        check(name + ": DESK board shows delay and changed quai in red", c["ln"][1] == "RE34 +4\u2032" and c["pl"][1] == "QUAI 3" and c["late"] == [[False, False], [True, True], [False, False]], c)
+        check(name + ": DESK board fits, status beside the title", c["fits"] and c["st"].startswith("OPENDATA.CH") and c["head"].replace("\u00a0", " ") == "CFF GLAND \u00b7 LIVE" and c["docW"] <= vp[0] and c["docH"] <= vp[1], c)
+        pg.screenshot(path=os.path.join(OUT, name + "-desk.png"))
         pg.tap("#tab-gland")
         n = pg.evaluate(NAV)
         check(name + ": live board shows only LATER", n["pg"] == "" and not n["now"] and not n["early"] and n["later"] == "nb" and n["ge"] == [hm(0), hm(2), hm(4)] and n["ls"] == [hm(1), hm(3), hm(5)], n)

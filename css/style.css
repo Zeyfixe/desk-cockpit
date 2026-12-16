@@ -1,6 +1,6 @@
 /* Target: iOS 10 Safari, 320x568 portrait and 568x320 landscape. No grid, no custom properties, no gap.
    Monochrome monospace theme: black, bone white #E8E4D8, greys; 1px rules, 3px accent bars.
-   Red and green are kept only as signals (clock second hand, delays, failures, profit badge). */
+   Red and green are kept only as signals (clock second hand, delays, failures). */
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
@@ -108,56 +108,17 @@ body { overflow-x: hidden; }
 #wx-side div { height: 18px; line-height: 18px; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; }
 #wx-label { font-weight: bold; }
 
+/* DESK: live CFF board for Gland under the FX tiles, status beside the title */
+#m-cff { height: 104px; padding-bottom: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#cff-st { float: right; height: 24px; line-height: 26px; margin-top: 0; }
+#cff-rows .dep { height: 25px; line-height: 25px; }
 
-.row { display: block; height: 52px; line-height: 52px; border-top: 1px solid #262625; overflow: hidden; }
+
+/* MAC view rows */
 .rl { float: left; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; }
-.rl b { color: #E8E4D8; }
-.row input {
-  float: right;
-  width: 132px;
-  height: 44px;
-  margin: 4px 0 0 0;
-  padding: 0 8px;
-  border: 1px solid #8C887F;
-  border-radius: 0;
-  background: #000;
-  color: #E8E4D8;
-  font-family: "JetBrains Mono", "Courier New", monospace;
-  font-size: 20px;
-  font-weight: normal;
-  text-align: right;
-  -webkit-appearance: none;
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-box-sizing: border-box;
-  box-sizing: border-box;
-  outline: 0;
-}
-.row input:focus { border-color: #E8E4D8; }
-.row input::-webkit-inner-spin-button, .row input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.row.two .rl { line-height: 14px; padding-top: 12px; }
-.row.two .rl i { display: block; font-style: normal; font-weight: normal; font-size: 8px; letter-spacing: 0.8px; color: #8C887F; }
-#en-pre { height: 52px; border-top: 1px solid #262625; overflow: hidden; }
-.pre { float: left; width: 92px; height: 44px; line-height: 42px; margin: 4px 10px 0 0; border: 1px solid #8C887F; text-align: center; font-size: 16px; font-weight: normal; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.pre b { font-size: 9px; font-weight: bold; letter-spacing: 1px; color: #A8A49A; }
-#en-p1000 { margin-right: 0; }
-.pre.cur { border-color: #E8E4D8; background: #E8E4D8; color: #000; }
-.pre.cur b { color: #000; }
-.pre.on { background: #3A3A38; }
-#en-raterow { height: 44px; border-top: 1px solid #262625; overflow: hidden; }
-#en-raterow.on { background: #161615; }
-#en-raterow .rl { float: none; height: 16px; line-height: 16px; padding-top: 6px; }
-#en-raterow .st { margin-top: 0; }
-#en-raterow .fv { height: 44px; line-height: 44px; font-size: 20px; font-weight: normal; }
-.badge { float: right; height: 26px; line-height: 24px; margin-top: 12px; padding: 0 8px; border: 1px solid #3A3A38; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; white-space: nowrap; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.badge.good { border-color: #34C759; background: #34C759; color: #000; }
-.badge.bad { border-color: #EB0000; background: #EB0000; color: #FFF; }
-.badge.edge { border-color: #E8E4D8; color: #E8E4D8; }
 .fix { height: 27px; line-height: 27px; border-top: 1px solid #262625; overflow: hidden; }
 .fv { float: right; font-size: 14px; }
-#en-res { height: 80px; padding-top: 7px; border-top: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
 .big { height: 42px; line-height: 44px; font-size: 36px; font-weight: normal; letter-spacing: -0.5px; white-space: nowrap; }
-.note { height: 18px; line-height: 18px; border-top: 1px solid #262625; font-size: 9px; letter-spacing: 0.4px; color: #8C887F; white-space: nowrap; }
 
 /* Mac hardware: three gauges, each a value over a flat 1px-framed bar */
 .hw { height: 100px; padding-top: 12px; border-top: 1px solid #262625; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -169,7 +130,7 @@ body { overflow-x: hidden; }
 #sync { height: 23px; line-height: 23px; padding: 0 12px; border-top: 1px solid #3A3A38; font-size: 9px; letter-spacing: 1px; color: #8C887F; white-space: nowrap; overflow: hidden; }
 #sync.err { color: #FF3B30; }
 #tabs { height: 44px; border-top: 1px solid #3A3A38; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
-.tab { float: left; width: 64px; height: 43px; line-height: 43px; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; border-left: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.tab { float: left; width: 80px; height: 43px; line-height: 43px; text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #8C887F; border-left: 1px solid #3A3A38; -webkit-box-sizing: border-box; box-sizing: border-box; }
 #tab-desk { border-left: 0; }
 .tab.cur { color: #E8E4D8; border-top: 2px solid #E8E4D8; line-height: 39px; }
 .tab.on, .tile.on { background: #161615; }
@@ -181,13 +142,14 @@ body { overflow-x: hidden; }
   #head { height: 24px; line-height: 24px; }
   .view { height: 232px; }
   #sync { height: 18px; line-height: 18px; }
-  .tab { width: 20%; }
+  .tab { width: 25%; }
 
-  /* DESK: clock on the left, 2x2 tiles across the rest */
+  /* DESK: clock on the left, FX tiles over the CFF board across the rest */
   #clockwrap { float: left; width: 220px; height: 232px; padding-top: 6px; border-right: 1px solid #3A3A38; }
   #tiles { border-top: 0; }
   .tile { width: 50%; height: 116px; padding: 12px 10px 0 12px; }
   .val { font-size: 28px; }
+  #m-cff { height: 116px; }
 
   /* GLAND: both directions side by side, weather as one strip below */
   .mod { position: relative; }
@@ -204,19 +166,6 @@ body { overflow-x: hidden; }
   #wx-side { padding-top: 0; }
   #wx-side div { float: left; height: 38px; line-height: 38px; margin-right: 18px; }
   #wx-st { position: absolute; top: 2px; right: 12px; }
-
-  /* ENEBA: inputs on the left, rate and result on the right */
-  #en-pre, .row { width: 48%; height: 48px; }
-  .row { line-height: 48px; }
-  .row input, .pre { margin-top: 2px; }
-  .row input { width: 108px; }
-  .pre { width: 30%; margin-right: 5%; }
-  .row.two .rl { padding-top: 10px; }
-  #en-raterow, #m-eneba .fix, #en-res, #m-eneba .note { position: absolute; right: 12px; width: 48%; }
-  #en-raterow { top: 24px; }
-  #m-eneba .fix { top: 69px; }
-  #en-res { top: 97px; }
-  #m-eneba .note { top: 177px; }
 
   /* MAC: the three gauges side by side */
   #mac-g { overflow: hidden; }
