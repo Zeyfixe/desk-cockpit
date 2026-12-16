@@ -16,16 +16,33 @@ def check(name, cond, detail=""):
     if not cond:
         fails.append(name)
 
+CARD_STYLE = [["1px", "rgb(232, 228, 216)", "rgba(0, 0, 0, 0)"], ["small-caps", "rgb(232, 228, 216)", True], "rgb(232, 228, 216)", ["1px", "rgb(232, 228, 216)"]]
+CARD = """() => {
+  var card = document.getElementById('pp-card'), cs = getComputedStyle(card), nm = getComputedStyle(document.getElementById('pp-name')), rl = document.getElementById('pp-rule');
+  var b = card.getBoundingClientRect(), m = document.getElementById('m-pp').getBoundingClientRect(), kids = card.children, bad = [], i, r, last = b.top + 1, e;
+  if (b.left < m.left || b.right > m.right || b.top < m.top || b.bottom > m.bottom || card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth) { bad.push('card'); }
+  for (i = 0; i < kids.length; i++) {
+    e = kids[i]; r = e.getBoundingClientRect();
+    if (r.top < last || r.bottom > b.bottom - 1 || r.left < b.left + 1 || r.right > b.right - 1 || e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight) { bad.push(e.id || e.className); }
+    last = r.bottom;
+  }
+  r = document.getElementById('pp-st').getBoundingClientRect();
+  if (r.left < kids[0].getBoundingClientRect().left + 128 || document.getElementById('pp-n').getBoundingClientRect().left < kids[5].getBoundingClientRect().left + 122) { bad.push('rows collide'); }
+  return { style: [[cs.borderTopWidth, cs.borderTopColor, cs.backgroundColor], [nm.fontVariantCaps || nm.fontVariant, nm.color, /Georgia.*serif$/.test(nm.fontFamily)],
+    getComputedStyle(card.querySelector('.dot')).backgroundColor, [rl.getBoundingClientRect().height + 'px', getComputedStyle(rl).backgroundColor]], bad: bad,
+    tabs: document.getElementById('tabs').parentNode.id };
+}"""
+
 SNAP = """() => {
   function t(id) { return document.getElementById(id).textContent; }
   function rows(id, sel) { var o = [], n = document.getElementById(id).querySelectorAll(sel), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.hw,#sync,#wx-side div,#wx-temp,#pp-line,#pp-foot'), i, e;
+  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.hw,#sync,#wx-side div,#wx-temp,#pp-card,#pp-card div'), i, e;
   for (i = 0; i < all.length; i++) { e = all[i]; if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) { over.push(e.id || e.className); } }
   var small = [], tg = document.querySelectorAll('.tab'), r;
   for (i = 0; i < tg.length; i++) { r = tg[i].getBoundingClientRect(); if (tg[i].offsetParent && (r.width < 44 || r.height < 43)) { small.push(tg[i].id); } }
   var views = ['desk', 'gland', 'mac'], clip = [];
   for (i = 0; i < views.length; i++) { e = document.getElementById('v-' + views[i]); if (e.scrollHeight > e.clientHeight) { clip.push(views[i]); } }
-  return { usd: t('t-usd'), eur: t('t-eur'), pp: [document.querySelector('#m-pp .mt').textContent, t('pp-st'), t('pp-line'), t('pp-foot')], cffgone: !document.getElementById('m-cff') && !document.getElementById('cff-rows'),
+  return { usd: t('t-usd'), eur: t('t-eur'), pp: [t('pp-name'), t('pp-st'), t('pp-line'), t('pp-n'), t('pp-sub'), document.getElementById('pp-card').textContent], cffgone: !document.getElementById('m-cff') && !document.getElementById('cff-rows'),
     rail: t('rail-st'), ge: rows('rail-ge', '.dep'), ls: rows('rail-ls', '.dep'),
     wx: t('wx-st'), temp: t('wx-temp'), hilo: t('wx-hilo'), rain: t('wx-rain'), label: t('wx-label'),
     sync: t('sync'), over: over, small: small, clip: clip,
@@ -68,7 +85,7 @@ with sync_playwright() as p:
     check("live: FX with source", "FRANKFURTER" in s["usd"] and "FRANKFURTER" in s["eur"], (s["usd"], s["eur"]))
     gone = page.evaluate("() => { var ids = ['t-try', 't-spx', 'v-eneba', 'tab-eneba', 'm-eneba', 'en-try'], o = [], i; for (i = 0; i < ids.length; i++) { if (document.getElementById(ids[i])) { o.push(ids[i]); } } return [o, document.querySelectorAll('.tab').length, document.querySelectorAll('.tile').length, /eneba|s&p|\\bTRY\\b/i.test(document.body.textContent)]; }")
     check("removed: no ENEBA tab or view, no CHF/TRY or S&P 500 tile", gone == [[], 4, 2, False], gone)
-    check("DESK: PIERCE & PIERCE status card, no train board", s["cffgone"] and s["pp"][0] == "PIERCE & PIERCE" and s["pp"][1] == "STATUS: OPERATIONAL" and s["pp"][2].endswith(".") and s["pp"][3].endswith("PROTOCOL: ZERO SLOP"), s["pp"])
+    check("DESK: PIERCE & PIERCE status card, no train board", s["cffgone"] and s["pp"][0] == "Pierce & Pierce" and s["pp"][1] == "STATUS: OPERATIONAL" and s["pp"][2].endswith(".") and s["pp"][3].endswith("/ 06") and s["pp"][4] == "MERGERS & ACQUISITIONS" and "OPERATIONAL PROTOCOL" in s["pp"][5] and "358 EXCHANGE PLACE" in s["pp"][5], s["pp"])
     check("live: departures both directions with quai and minutes", "OPENDATA.CH" in s["rail"] and all("QUAI" in r and ("MIN" in r or "NOW" in r or "H" in r) for r in s["ge"] + s["ls"]) and len(s["ge"]) == 3 and len(s["ls"]) == 3, (s["ge"], s["ls"]))
     check("live: weather temp, high/low, rain 3h", "OPEN-METEO" in s["wx"] and "\u00b0" in s["temp"] and "HIGH" in s["hilo"] and "%" in s["rain"] and s["label"].strip() != "", (s["temp"], s["hilo"], s["rain"], s["label"]))
     FONT = "'12px JetBrains Mono'"
@@ -78,8 +95,9 @@ with sync_playwright() as p:
     check("theme: bone white on black", bg == ["rgb(0, 0, 0)", "rgb(232, 228, 216)"], bg)
     flat = page.evaluate("() => { var n = document.querySelectorAll('#m-pp, #m-pp *'), bad = [], i, c; for (i = 0; i < n.length; i++) { c = getComputedStyle(n[i]); if (c.borderTopLeftRadius !== '0px' || c.opacity !== '1' || c.boxShadow !== 'none' || c.backgroundImage !== 'none' || (c.webkitBackdropFilter || 'none') !== 'none' || c.filter !== 'none') { bad.push(n[i].id || n[i].className); } } return bad; }")
     check("theme: status card flat, no radius, shadow, gradient, blur or transparency", flat == [], flat)
-    pp = page.evaluate("() => { function c(id) { var s = getComputedStyle(document.getElementById(id)); return [s.color, s.backgroundColor, s.borderTopWidth, s.borderTopColor]; } var m = document.getElementById('m-pp'), l = document.getElementById('pp-line'), h = m.querySelector('.mh'); return [c('pp-line'), c('pp-st'), getComputedStyle(m.querySelector('.dot')).backgroundColor, l.scrollWidth <= l.clientWidth, m.scrollHeight <= m.clientHeight, document.getElementById('pp-st').getBoundingClientRect().top === h.getBoundingClientRect().top]; }")
-    check("theme: status card bone white on black, 1px rule, status beside the title, fits", pp == [["rgb(232, 228, 216)", "rgba(0, 0, 0, 0)", "1px", "rgb(232, 228, 216)"], ["rgb(232, 228, 216)", "rgba(0, 0, 0, 0)", "0px", "rgb(232, 228, 216)"], "rgb(232, 228, 216)", True, True, True], pp)
+    pp = page.evaluate(CARD)
+    check("card: 1px bone-white frame on black, serif small-caps name, live marker", pp["style"] == CARD_STYLE, pp["style"])
+    check("card: nothing clipped or overlapping at 320x568", pp["bad"] == [] and pp["tabs"] == "app", pp)
     page.wait_for_function("document.getElementById('pp-line').textContent !== " + json.dumps(s["pp"][2]), timeout=25000)
     nxt = page.evaluate(SNAP)["pp"]
     check("DESK: focus line rotates, status unchanged", nxt[2] != s["pp"][2] and nxt[2].endswith(".") and nxt[1] == "STATUS: OPERATIONAL" and nxt[3][:2] != s["pp"][3][:2], nxt)
@@ -154,7 +172,8 @@ with sync_playwright() as p:
     # 8. landscape 568x320: full width used, nothing clipped or overlapping
     LAND = """(v) => {
       function r(id) { var b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }
-      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), eur: r('t-eur'), pp: r('m-pp'), ge: r('rail-ge'), ls: r('rail-ls'), wx: r('m-wx'), wxst: r('wx-st'),
+      function r2(q) { var b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }
+      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), eur: r('t-eur'), pp: r('m-pp'), ge: r('rail-ge'), ls: r('rail-ls'), lsdir: r2('#rail-ge + .dir'), wx: r('m-wx'), wxst: r('wx-st'),
         refresh: r('tab-refresh'), view: r('v-' + v) };
     }"""
     pg = b.new_context(viewport={"width": 568, "height": 320}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
@@ -170,7 +189,11 @@ with sync_playwright() as p:
         check("landscape: " + v + " spans the full width", g["app"][0] == 0 and g["app"][2] == 568 and g["refresh"][2] == 568 and g["refresh"][3] == 320, (g["app"], g["refresh"]))
         if v == "desk":
             check("landscape: clock left, tiles over the status card to the right edge", g["clock"][2] <= g["tiles"][0] and g["tiles"][2] == 568 and g["eur"][2] == 568 and g["clock"][2] <= g["pp"][0] and g["pp"][2] == 568 and g["pp"][1] >= g["eur"][3] and g["pp"][3] <= g["view"][3], g)
+        if v == "desk":
+            pp = pg.evaluate(CARD)
+            check("landscape: card framed, nothing clipped or overlapping", pp["style"] == CARD_STYLE and pp["bad"] == [], pp)
         if v == "gland":
+            check("landscape: both directions the same width, rows under their headers", g["ge"][2] - g["ge"][0] == g["ls"][2] - g["ls"][0] and g["ls"][0] == g["lsdir"][0] and g["ls"][2] == 556 and g["ge"][0] == 12, g)
             check("landscape: directions side by side, weather below", g["ge"][1] == g["ls"][1] and g["ge"][2] + 12 <= g["ls"][0] and g["ls"][2] <= 568 and g["wx"][1] >= max(g["ge"][3], g["ls"][3]) and g["wx"][3] <= g["view"][3], g)
         pg.screenshot(path=os.path.join(OUT, "8-landscape-" + v + ".png"))
 

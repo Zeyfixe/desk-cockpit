@@ -108,12 +108,17 @@ body { overflow-x: hidden; }
 #wx-side div { height: 18px; line-height: 18px; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; }
 #wx-label { font-weight: bold; }
 
-/* DESK: PIERCE & PIERCE status card under the FX tiles: title and status, one focus line, protocol footer */
-#m-pp { height: 104px; padding-bottom: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
-#pp-st { float: right; height: 24px; line-height: 26px; margin-top: 0; font-weight: normal; letter-spacing: 1px; color: #E8E4D8; }
-#pp-line { height: 52px; line-height: 52px; border-top: 1px solid #E8E4D8; border-bottom: 1px solid #262625; font-size: 13px; font-weight: bold; letter-spacing: 1.5px; text-align: center; white-space: nowrap; overflow: hidden; }
-#pp-foot { height: 26px; line-height: 26px; font-size: 9px; letter-spacing: 1.5px; color: #8C887F; white-space: nowrap; overflow: hidden; }
-#pp-n { float: right; }
+/* DESK: PIERCE & PIERCE business card under the FX tiles: 1px bone-white frame, protocol and status on top,
+   serif small-caps name, department, short divider, one focus line, address and line counter at the bottom */
+#m-pp { height: 104px; padding: 8px 12px 0 12px; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#pp-card { height: 88px; padding: 0 9px; border: 1px solid #E8E4D8; text-align: center; overflow: hidden; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.pp-r { height: 16px; line-height: 16px; font-size: 9px; letter-spacing: 1px; color: #8C887F; text-align: left; white-space: nowrap; overflow: hidden; }
+#pp-st, #pp-n { float: right; }
+#pp-st { height: 16px; line-height: 16px; margin-top: 0; letter-spacing: 1px; color: #E8E4D8; }
+#pp-name { height: 20px; line-height: 20px; padding-left: 3px; font-family: Georgia, "Times New Roman", Times, serif; font-size: 16px; font-variant: small-caps; letter-spacing: 3px; white-space: nowrap; overflow: hidden; }
+#pp-sub { height: 11px; line-height: 11px; padding-left: 2px; font-size: 8px; letter-spacing: 2px; color: #A8A49A; white-space: nowrap; overflow: hidden; }
+#pp-rule { display: block; width: 40px; height: 1px; margin: 4px auto; background: #E8E4D8; }
+#pp-line { height: 14px; line-height: 14px; padding-left: 1px; font-size: 10px; font-weight: bold; letter-spacing: 1.5px; white-space: nowrap; overflow: hidden; }
 
 /* MAC view rows */
 .rl { float: left; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; }
@@ -150,18 +155,22 @@ body { overflow-x: hidden; }
   #tiles { border-top: 0; }
   .tile { width: 50%; height: 116px; padding: 12px 10px 0 12px; }
   .val { font-size: 28px; }
-  #m-pp { height: 116px; }
-  #pp-line { height: 64px; line-height: 64px; }
+  #m-pp { height: 116px; padding-top: 10px; }
+  #pp-card { height: 96px; }
+  #pp-name { height: 22px; line-height: 22px; }
+  #pp-rule { margin: 6px auto; }
+  #pp-line { height: 16px; line-height: 16px; }
 
   /* GLAND: both directions side by side, weather as one strip below */
   .mod { position: relative; }
-  #m-rail .dir, #rail-ge { width: 47%; }
-  #rail-ge + .dir, #rail-ls { position: absolute; right: 12px; }
+  #m-rail .dir, #rail-ge { width: calc(50% - 8px); }
+  #rail-ge + .dir, #rail-ls { position: absolute; right: 12px; width: calc(50% - 20px); }
   #rail-ge + .dir { top: 24px; }
   #rail-ls { top: 46px; }
   .dep { height: 25px; line-height: 25px; }
   .dt { width: 46px; }
   .dr { width: 52px; }
+  .dd { padding-right: 3px; }
   #wx-body { height: 38px; padding: 0; }
   #wx-icon { width: 30px; height: 30px; margin: 4px 10px 0 0; }
   #wx-temp { width: 96px; height: 38px; line-height: 38px; font-size: 24px; }
