@@ -52,18 +52,11 @@
         <div class="sub">&nbsp;</div>
         <div class="st"><i class="dot"></i><span>LOADING</span></div>
       </div>
-      <div class="tile" id="t-try">
-        <div class="lab">CHF / TRY <span class="tag">ENEBA</span></div>
-        <div class="val">&ndash;</div>
-        <div class="sub">&nbsp;</div>
-        <div class="st"><i class="dot"></i><span>LOADING</span></div>
-      </div>
-      <div class="tile r" id="t-spx">
-        <div class="lab">S&amp;P 500</div>
-        <div class="val">&ndash;</div>
-        <div class="sub">&nbsp;</div>
-        <div class="st"><i class="dot"></i><span>LOADING</span></div>
-      </div>
+    </div>
+    <div class="mod last" id="m-pp">
+      <div class="mh"><span class="mt">PIERCE &amp; PIERCE</span><div class="st live" id="pp-st"><i class="dot"></i><span>STATUS: OPERATIONAL</span></div></div>
+      <div id="pp-line">&nbsp;</div>
+      <div id="pp-foot"><span id="pp-n">&nbsp;</span>PROTOCOL: ZERO SLOP</div>
     </div>
   </div>
 
@@ -102,33 +95,6 @@
     </div>
   </div>
 
-  <div class="view" id="v-eneba">
-    <div class="mod last" id="m-eneba">
-      <div class="mh"><span class="mt">ENEBA &middot; TRY &gt; CHF ARBITRAGE</span></div>
-      <div id="en-pre">
-        <div class="pre" id="en-p250">250 <b>TRY</b></div>
-        <div class="pre" id="en-p500">500 <b>TRY</b></div>
-        <div class="pre" id="en-p1000">1000 <b>TRY</b></div>
-      </div>
-      <label class="row" for="en-try"><span class="rl">AMOUNT <b>TRY</b></span><input id="en-try" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <label class="row" for="en-disc"><span class="rl">ENEBA DISCOUNT <b>%</b></span><input id="en-disc" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <label class="row two" for="en-ref"><span class="rl">APPLE STORE CH <b>CHF</b><i>YOUR ENTRY &middot; NOT LOOKED UP</i></span><input id="en-ref" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-      <div id="en-raterow">
-        <span class="fv" id="en-rate">&ndash;</span>
-        <div class="rl">CHF / TRY &middot; TAP TO REFRESH</div>
-        <div class="st" id="en-st"><i class="dot"></i><span>LOADING</span></div>
-      </div>
-      <div class="fix"><span class="rl">COST CHF &middot; INCL. 5% FEE</span><span class="fv" id="en-cost">&ndash;</span></div>
-      <div id="en-res">
-        <div class="badge" id="en-badge">&ndash;</div>
-        <div class="lab">NET SAVED CHF</div>
-        <div class="big" id="en-margin">&ndash;</div>
-        <div class="sub" id="en-pct">&nbsp;</div>
-      </div>
-      <div class="note">COST = TRY &times; (1 &minus; DISCOUNT) &divide; RATE &times; 1.05</div>
-    </div>
-  </div>
-
   <div class="view" id="v-mac">
     <div class="mod last" id="m-mac">
       <div class="mh"><span class="mt">MAC &middot; HARDWARE</span></div>
@@ -145,14 +111,14 @@
   </div>
 
   <div id="sync">SYNC &ndash;</div>
-  <div id="tabs"><div class="tab" id="tab-desk">DESK</div><div class="tab" id="tab-gland">GLAND</div><div class="tab" id="tab-eneba">ENEBA</div><div class="tab" id="tab-mac">MAC</div><div class="tab" id="tab-refresh">REFRESH</div></div>
+  <div id="tabs"><div class="tab" id="tab-desk">DESK</div><div class="tab" id="tab-gland">GLAND</div><div class="tab" id="tab-mac">MAC</div><div class="tab" id="tab-refresh">REFRESH</div></div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/clock.js"></script>
 <script src="js/markets.js"></script>
+<script src="js/protocol.js"></script>
 <script src="js/rail.js"></script>
 <script src="js/weather.js"></script>
-<script src="js/eneba.js"></script>
 <script src="js/mac.js"></script>
 <script src="js/main.js"></script>
 </body>
