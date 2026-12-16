@@ -2,9 +2,9 @@
 
 Minimalist Swiss desk dashboard for an iPhone 5 (320x568) on iOS 10 Safari. Static site, no build step.
 
-Three views behind a bottom tab bar (DESK, GLAND, MAC) plus a REFRESH button; each view fits 320x568 without scrolling. In landscape (568x320) a CSS media query stretches the layout to the full width: clock beside the two FX tiles and the CFF board, both train directions side by side with the weather strip below, the three Mac gauges in one row.
+Three views behind a bottom tab bar (DESK, GLAND, MAC) plus a REFRESH button; each view fits 320x568 without scrolling. In landscape (568x320) a CSS media query stretches the layout to the full width: clock beside the two FX tiles and the status card, both train directions side by side with the weather strip below, the three Mac gauges in one row.
 
-- **DESK**: SBB/CFF station clock in SVG (red lollipop second hand sweeps in 58.5 s, pauses at 12, minute hand jumps), USD/CHF, EUR/CHF, and a live CFF Gland board: the next three departures from Gland station in either direction (time, line, delay, destination, quai, minutes left), with the source status beside the title. A changed quai and a delay are shown in red.
+- **DESK**: SBB/CFF station clock in SVG (red lollipop second hand sweeps in 58.5 s, pauses at 12, minute hand jumps), USD/CHF, EUR/CHF, and a PIERCE & PIERCE status card: `STATUS: OPERATIONAL`, one focus line that changes every 20 s, `PROTOCOL: ZERO SLOP`. The card is static text from `js/protocol.js` and uses no network.
 - **GLAND**: next three trains towards Geneva and towards Lausanne from Gland station (time, line, delay, quai, minutes left), weather for Gland (temperature, high/low, rain probability over the next 3 hours). `LATER` beside the status line pages through the following trains, three per direction, loading further timetable pages on demand up to 24 h ahead; `EARLIER` and `NOW` appear only while browsing, the header then reads `TRAINS 4–6`, and the board returns to the live view after 45 s without a tap.
 - **MAC**: CPU load, RAM used, battery and power source of the Mac, read every 2.5 s from `http://192.168.1.186:8080/` (`{"cpu":12.5,"ram":45.2,"battery":90,"plugged":true}`; `battery` and `plugged` are optional). Polls only while the view is on screen. One missed reply keeps the last values, two show `--` and OFFLINE. It is not part of the source count in the status line, so a sleeping Mac does not flag the dashboard. The Mac server must send `Access-Control-Allow-Origin: *`, and the dashboard must be opened over `http://`: Safari does not let an `https://` page read an `http://` address, and the view then says so.
 - Strict ES5 (`var`, `XMLHttpRequest`), no grid / custom properties / service worker. No streak or sobriety counters.
@@ -20,7 +20,7 @@ One file per module in `js/`, each registering `{ key, every, staleMs, pull(), r
 | File | Source | Refresh |
 | --- | --- | --- |
 | `markets.js` FX | 1. `api.frankfurter.dev` (ECB reference rates) 2. `open.er-api.com` 3. `currency-api` on jsDelivr, tried in order | 15 min |
-| `rail.js` | `transport.opendata.ch/v1/stationboard`, station 8501031 (Gland); direction is decided by whether the train calls at Geneve (8501008) or Lausanne (8501120). Feeds both the GLAND view and the CFF board on DESK | 1 min |
+| `rail.js` | `transport.opendata.ch/v1/stationboard`, station 8501031 (Gland); direction is decided by whether the train calls at Geneve (8501008) or Lausanne (8501120) | 1 min |
 | `weather.js` | `api.open-meteo.com`, coordinates of Gland | 15 min |
 | `mac.js` | `http://192.168.1.186:8080/` on the local network; standalone, not registered with `core.js` | 2.5 s |
 
@@ -44,7 +44,7 @@ Open the site in Safari, Share, Add to Home Screen. It launches full screen (`ap
 ```sh
 python3 -m http.server 8000        # then open http://localhost:8000
 sh tests/check_es5.sh              # parses js/*.js as ES5, greps for ES6+ APIs and unsupported CSS
-python3 tests/run.py               # Playwright WebKit at 320x568 and 568x320: live APIs, fallback, offline, no data, empty board, DESK CFF board, Mac monitor (mocked endpoint)
+python3 tests/run.py               # Playwright WebKit at 320x568 and 568x320: live APIs, fallback, offline, no data, empty board, DESK status card, Mac monitor (mocked endpoint)
 ```
 
 The tests run in current WebKit, not the 2016 engine; ES5 compliance is enforced statically.

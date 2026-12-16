@@ -1,6 +1,5 @@
 /* Departures at Gland station (transport.opendata.ch): next trains calling at Geneve and at Lausanne.
-   LATER / EARLIER page through the following trains, three per direction; NOW (or 45 s without a tap) returns to the live board.
-   The DESK view lists the next three departures of either direction off the same request. */
+   LATER / EARLIER page through the following trains, three per direction; NOW (or 45 s without a tap) returns to the live board. */
 (function () {
   'use strict';
 
@@ -17,7 +16,6 @@
   var IDLE_MS = 45 * 1000;
   var AHEAD_MS = 24 * 3600 * 1000;
   var rows = {};
-  var desk = [];
   var more = [];
   var off = 0;
   var touched = 0;
@@ -25,46 +23,20 @@
   var ended = false;
   var rail;
 
-  function row(parent) {
-    var r = document.createElement('div');
-    r.className = 'dep';
-    parent.appendChild(r);
-    return {
-      t: DC.el('span', 'dt', r), ln: DC.el('span', 'dl', r), rm: DC.el('span', 'dr', r),
-      pl: DC.el('span', 'dp', r), to: DC.el('span', 'dd', r)
-    };
-  }
-
   function build() {
-    var i, j;
+    var i, j, r;
     for (i = 0; i < DIRS.length; i++) {
       rows[DIRS[i].key] = [];
-      for (j = 0; j < PER_DIR; j++) { rows[DIRS[i].key].push(row(DC.$('rail-' + DIRS[i].key))); }
+      for (j = 0; j < PER_DIR; j++) {
+        r = document.createElement('div');
+        r.className = 'dep';
+        DC.$('rail-' + DIRS[i].key).appendChild(r);
+        rows[DIRS[i].key].push({
+          t: DC.el('span', 'dt', r), ln: DC.el('span', 'dl', r), rm: DC.el('span', 'dr', r),
+          pl: DC.el('span', 'dp', r), to: DC.el('span', 'dd', r)
+        });
+      }
     }
-    for (j = 0; j < PER_DIR; j++) { desk.push(row(DC.$('cff-rows'))); }
-  }
-
-  /* One departure: time, line and delay, destination, platform (red when changed), time left. */
-  function fill(r, x, now) {
-    var mins = Math.max(0, Math.round((x.t + x.delay * 60000 - now) / 60000));
-    var changed = x.npl && x.npl !== x.pl;
-    DC.text(r.t, DC.hm(x.t));
-    DC.text(r.ln, x.line + (x.delay ? ' +' + x.delay + '\u2032' : ''));
-    r.ln.className = x.delay ? 'dl late' : 'dl';
-    DC.text(r.to, x.to.toUpperCase());
-    DC.text(r.pl, (changed ? x.npl : x.pl) ? 'QUAI ' + (changed ? x.npl : x.pl) : 'QUAI ?');
-    r.pl.className = changed ? 'dp late' : 'dp';
-    DC.text(r.rm, mins === 0 ? 'NOW' : (mins < 100 ? mins + ' MIN' : Math.floor(mins / 60) + 'H' + DC.pad(mins % 60)));
-  }
-
-  function blank(r, msg) {
-    DC.text(r.t, '\u2013');
-    DC.text(r.ln, '');
-    r.ln.className = 'dl';
-    DC.text(r.to, msg);
-    DC.text(r.pl, '');
-    r.pl.className = 'dp';
-    DC.text(r.rm, '');
   }
 
   function parse(j) {
@@ -211,7 +183,7 @@
     render: function () {
       var d = rail.state.data;
       var now = DC.now();
-      var list, i, j, n, skip, x, st;
+      var list, i, j, n, skip, x, r, real, mins, changed;
       if (off && now - touched > IDLE_MS) {
         off = 0;
         more = [];
@@ -227,22 +199,33 @@
         skip = off;
         for (j = 0; j < list.length && n < PER_DIR; j++) {
           x = list[j];
-          if (x.dir !== DIRS[i].key || x.t + x.delay * 60000 < now - 30000) { continue; }
+          real = x.t + x.delay * 60000;
+          if (x.dir !== DIRS[i].key || real < now - 30000) { continue; }
           if (skip > 0) {
             skip--;
             continue;
           }
-          fill(rows[x.dir][n++], x, now);
+          r = rows[x.dir][n++];
+          mins = Math.max(0, Math.round((real - now) / 60000));
+          changed = x.npl && x.npl !== x.pl;
+          DC.text(r.t, DC.hm(x.t));
+          DC.text(r.ln, x.line + (x.delay ? ' +' + x.delay + '\u2032' : ''));
+          r.ln.className = x.delay ? 'dl late' : 'dl';
+          DC.text(r.to, x.to.toUpperCase());
+          DC.text(r.pl, (changed ? x.npl : x.pl) ? 'QUAI ' + (changed ? x.npl : x.pl) : 'QUAI ?');
+          r.pl.className = changed ? 'dp late' : 'dp';
+          DC.text(r.rm, mins === 0 ? 'NOW' : (mins < 100 ? mins + ' MIN' : Math.floor(mins / 60) + 'H' + DC.pad(mins % 60)));
         }
-        for (; n < PER_DIR; n++) { blank(rows[DIRS[i].key][n], d ? (off && busy ? 'LOADING' : 'NO DEPARTURE LISTED') : ''); }
+        for (; n < PER_DIR; n++) {
+          r = rows[DIRS[i].key][n];
+          DC.text(r.t, '\u2013');
+          DC.text(r.ln, '');
+          r.ln.className = 'dl';
+          DC.text(r.to, d ? (off && busy ? 'LOADING' : 'NO DEPARTURE LISTED') : '');
+          DC.text(r.pl, '');
+          DC.text(r.rm, '');
+        }
       }
-      st = DC.setStatus(DC.$('cff-st'), rail);
-      DC.text(DC.$('cff-live'), st.cls === 'live' ? ' \u00b7 LIVE' : '');
-      n = 0;
-      for (j = 0; j < list.length && n < PER_DIR; j++) {
-        if (list[j].t + list[j].delay * 60000 >= now - 30000) { fill(desk[n++], list[j], now); }
-      }
-      for (; n < PER_DIR; n++) { blank(desk[n], d ? 'NO DEPARTURE LISTED' : ''); }
     }
   });
 

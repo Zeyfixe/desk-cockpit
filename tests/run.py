@@ -19,13 +19,13 @@ def check(name, cond, detail=""):
 SNAP = """() => {
   function t(id) { return document.getElementById(id).textContent; }
   function rows(id, sel) { var o = [], n = document.getElementById(id).querySelectorAll(sel), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.hw,#sync,#wx-side div,#wx-temp'), i, e;
+  var over = [], all = document.querySelectorAll('.val,.sub,.st,.dep,.mh,#rail-nav,.fix,.big,.hw,#sync,#wx-side div,#wx-temp,#pp-line,#pp-foot'), i, e;
   for (i = 0; i < all.length; i++) { e = all[i]; if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) { over.push(e.id || e.className); } }
   var small = [], tg = document.querySelectorAll('.tab'), r;
   for (i = 0; i < tg.length; i++) { r = tg[i].getBoundingClientRect(); if (tg[i].offsetParent && (r.width < 44 || r.height < 43)) { small.push(tg[i].id); } }
   var views = ['desk', 'gland', 'mac'], clip = [];
   for (i = 0; i < views.length; i++) { e = document.getElementById('v-' + views[i]); if (e.scrollHeight > e.clientHeight) { clip.push(views[i]); } }
-  return { usd: t('t-usd'), eur: t('t-eur'), cff: rows('cff-rows', '.dep'), cffst: t('cff-st'), cffhead: document.querySelector('#m-cff .mt').textContent,
+  return { usd: t('t-usd'), eur: t('t-eur'), pp: [document.querySelector('#m-pp .mt').textContent, t('pp-st'), t('pp-line'), t('pp-foot')], cffgone: !document.getElementById('m-cff') && !document.getElementById('cff-rows'),
     rail: t('rail-st'), ge: rows('rail-ge', '.dep'), ls: rows('rail-ls', '.dep'),
     wx: t('wx-st'), temp: t('wx-temp'), hilo: t('wx-hilo'), rain: t('wx-rain'), label: t('wx-label'),
     sync: t('sync'), over: over, small: small, clip: clip,
@@ -68,17 +68,21 @@ with sync_playwright() as p:
     check("live: FX with source", "FRANKFURTER" in s["usd"] and "FRANKFURTER" in s["eur"], (s["usd"], s["eur"]))
     gone = page.evaluate("() => { var ids = ['t-try', 't-spx', 'v-eneba', 'tab-eneba', 'm-eneba', 'en-try'], o = [], i; for (i = 0; i < ids.length; i++) { if (document.getElementById(ids[i])) { o.push(ids[i]); } } return [o, document.querySelectorAll('.tab').length, document.querySelectorAll('.tile').length, /eneba|s&p|\\bTRY\\b/i.test(document.body.textContent)]; }")
     check("removed: no ENEBA tab or view, no CHF/TRY or S&P 500 tile", gone == [[], 4, 2, False], gone)
-    check("live: DESK CFF Gland board, three departures with line, destination, quai and time left",
-          "OPENDATA.CH" in s["cffst"] and "LIVE" in s["cffhead"] and len(s["cff"]) == 3 and all("QUAI" in r and ("MIN" in r or "NOW" in r or "H" in r) and r[2] == ":" for r in s["cff"]), (s["cffhead"], s["cffst"], s["cff"]))
+    check("DESK: PIERCE & PIERCE status card, no train board", s["cffgone"] and s["pp"][0] == "PIERCE & PIERCE" and s["pp"][1] == "STATUS: OPERATIONAL" and s["pp"][2].endswith(".") and s["pp"][3].endswith("PROTOCOL: ZERO SLOP"), s["pp"])
     check("live: departures both directions with quai and minutes", "OPENDATA.CH" in s["rail"] and all("QUAI" in r and ("MIN" in r or "NOW" in r or "H" in r) for r in s["ge"] + s["ls"]) and len(s["ge"]) == 3 and len(s["ls"]) == 3, (s["ge"], s["ls"]))
     check("live: weather temp, high/low, rain 3h", "OPEN-METEO" in s["wx"] and "\u00b0" in s["temp"] and "HIGH" in s["hilo"] and "%" in s["rain"] and s["label"].strip() != "", (s["temp"], s["hilo"], s["rain"], s["label"]))
     FONT = "'12px JetBrains Mono'"
-    fonts = page.evaluate("() => [document.fonts.check(" + FONT + "), document.fonts.check(" + FONT.replace("12px", "bold 12px") + "), getComputedStyle(document.body).fontFamily, getComputedStyle(document.querySelector('#cff-rows .dep')).fontFamily]")
-    check("theme: JetBrains Mono loaded, monospace stack on body and departure rows", fonts[0] and fonts[1] and all("JetBrains Mono" in f and "Courier New" in f and f.endswith("monospace") for f in fonts[2:]), fonts)
+    fonts = page.evaluate("() => [document.fonts.check(" + FONT + "), document.fonts.check(" + FONT.replace("12px", "bold 12px") + "), getComputedStyle(document.body).fontFamily, getComputedStyle(document.getElementById('pp-line')).fontFamily]")
+    check("theme: JetBrains Mono loaded, monospace stack on body and status card", fonts[0] and fonts[1] and all("JetBrains Mono" in f and "Courier New" in f and f.endswith("monospace") for f in fonts[2:]), fonts)
     bg = page.evaluate("() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color]")
     check("theme: bone white on black", bg == ["rgb(0, 0, 0)", "rgb(232, 228, 216)"], bg)
-    flat = page.evaluate("() => { var n = document.querySelectorAll('#m-cff, #m-cff *'), bad = [], i, c; for (i = 0; i < n.length; i++) { c = getComputedStyle(n[i]); if (c.borderTopLeftRadius !== '0px' || c.opacity !== '1' || c.boxShadow !== 'none' || c.backgroundImage !== 'none' || (c.webkitBackdropFilter || 'none') !== 'none' || c.filter !== 'none') { bad.push(n[i].id || n[i].className); } } return bad; }")
-    check("theme: CFF board flat, no radius, shadow, gradient, blur or transparency", flat == [], flat)
+    flat = page.evaluate("() => { var n = document.querySelectorAll('#m-pp, #m-pp *'), bad = [], i, c; for (i = 0; i < n.length; i++) { c = getComputedStyle(n[i]); if (c.borderTopLeftRadius !== '0px' || c.opacity !== '1' || c.boxShadow !== 'none' || c.backgroundImage !== 'none' || (c.webkitBackdropFilter || 'none') !== 'none' || c.filter !== 'none') { bad.push(n[i].id || n[i].className); } } return bad; }")
+    check("theme: status card flat, no radius, shadow, gradient, blur or transparency", flat == [], flat)
+    pp = page.evaluate("() => { function c(id) { var s = getComputedStyle(document.getElementById(id)); return [s.color, s.backgroundColor, s.borderTopWidth, s.borderTopColor]; } var m = document.getElementById('m-pp'), l = document.getElementById('pp-line'), h = m.querySelector('.mh'); return [c('pp-line'), c('pp-st'), getComputedStyle(m.querySelector('.dot')).backgroundColor, l.scrollWidth <= l.clientWidth, m.scrollHeight <= m.clientHeight, document.getElementById('pp-st').getBoundingClientRect().top === h.getBoundingClientRect().top]; }")
+    check("theme: status card bone white on black, 1px rule, status beside the title, fits", pp == [["rgb(232, 228, 216)", "rgba(0, 0, 0, 0)", "1px", "rgb(232, 228, 216)"], ["rgb(232, 228, 216)", "rgba(0, 0, 0, 0)", "0px", "rgb(232, 228, 216)"], "rgb(232, 228, 216)", True, True, True], pp)
+    page.wait_for_function("document.getElementById('pp-line').textContent !== " + json.dumps(s["pp"][2]), timeout=25000)
+    nxt = page.evaluate(SNAP)["pp"]
+    check("DESK: focus line rotates, status unchanged", nxt[2] != s["pp"][2] and nxt[2].endswith(".") and nxt[1] == "STATUS: OPERATIONAL" and nxt[3][:2] != s["pp"][3][:2], nxt)
     check("clock: 60 ticks", s["ticks"] == 60)
     page.wait_for_timeout(1200)
     check("clock: second hand moves", page.evaluate(SNAP)["sh"] != s["sh"])
@@ -95,9 +99,9 @@ with sync_playwright() as p:
     page.reload()
     settle(page, "document.getElementById('sync').textContent.indexOf('OFFLINE') === 0", 90000)
     s = page.evaluate(SNAP); print(json.dumps(s, ensure_ascii=False))
-    check("offline: every module shows cached data", all("OFFLINE \u00b7 CACHED" in s[k] for k in ("usd", "eur", "rail", "cffst", "wx")), s["sync"])
+    check("offline: every module shows cached data", all("OFFLINE \u00b7 CACHED" in s[k] for k in ("usd", "eur", "rail", "wx")), s["sync"])
     check("offline: departures and weather kept", "QUAI" in s["ge"][0] and "\u00b0" in s["temp"])
-    check("offline: DESK board keeps cached departures, not marked LIVE", "QUAI" in s["cff"][0] and "LIVE" not in s["cffhead"], (s["cffhead"], s["cff"]))
+    check("offline: status card unaffected", s["pp"][1] == "STATUS: OPERATIONAL" and s["pp"][2].endswith("."), s["pp"])
     views(page, "4-offline")
 
     # 5. garbage payloads, nothing cached
@@ -107,8 +111,8 @@ with sync_playwright() as p:
     page.reload()
     settle(page, "document.getElementById('sync').textContent.indexOf('OFFLINE') === 0", 90000)
     s = page.evaluate(SNAP); print(json.dumps(s, ensure_ascii=False))
-    check("no data: every module says so", all("NO DATA" in s[k] for k in ("usd", "eur", "rail", "cffst", "wx")))
-    check("no data: placeholders", s["temp"] == "\u2013" and all(r.replace("\u00a0", "") == "\u2013" for r in s["cff"]), (s["temp"], s["cff"]))
+    check("no data: every module says so", all("NO DATA" in s[k] for k in ("usd", "eur", "rail", "wx")))
+    check("no data: placeholders", s["temp"] == "\u2013", s["temp"])
     views(page, "5-nodata")
 
     # 6. valid but odd payloads: no trains listed, stale FX rate
@@ -120,7 +124,7 @@ with sync_playwright() as p:
     settle(page, "document.getElementById('t-usd').textContent.indexOf('STALE') > -1 && document.getElementById('rail-st').textContent.indexOf('OPENDATA') > -1")
     s = page.evaluate(SNAP)
     check("stale FX rate flagged", any("STALE %dD" % d in s["usd"] and "STALE %dD" % d in s["eur"] for d in (40, 41)), s["usd"])
-    check("empty board handled", "NO DEPARTURE LISTED" in s["ge"][0] and "NO DEPARTURE LISTED" in s["cff"][0], (s["ge"], s["cff"]))
+    check("empty board handled", "NO DEPARTURE LISTED" in s["ge"][0], s["ge"])
     views(page, "6-odd")
 
     # 7. fonts. This machine has JetBrains Mono installed, so local() is stripped from the CSS
@@ -150,7 +154,7 @@ with sync_playwright() as p:
     # 8. landscape 568x320: full width used, nothing clipped or overlapping
     LAND = """(v) => {
       function r(id) { var b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }
-      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), eur: r('t-eur'), cff: r('m-cff'), ge: r('rail-ge'), ls: r('rail-ls'), wx: r('m-wx'), wxst: r('wx-st'),
+      return { app: r('app'), clock: r('clockwrap'), tiles: r('tiles'), eur: r('t-eur'), pp: r('m-pp'), ge: r('rail-ge'), ls: r('rail-ls'), wx: r('m-wx'), wxst: r('wx-st'),
         refresh: r('tab-refresh'), view: r('v-' + v) };
     }"""
     pg = b.new_context(viewport={"width": 568, "height": 320}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
@@ -165,7 +169,7 @@ with sync_playwright() as p:
               (s["over"], s["clip"], s["small"], s["docW"], s["docH"]))
         check("landscape: " + v + " spans the full width", g["app"][0] == 0 and g["app"][2] == 568 and g["refresh"][2] == 568 and g["refresh"][3] == 320, (g["app"], g["refresh"]))
         if v == "desk":
-            check("landscape: clock left, tiles over the CFF board to the right edge", g["clock"][2] <= g["tiles"][0] and g["tiles"][2] == 568 and g["eur"][2] == 568 and g["clock"][2] <= g["cff"][0] and g["cff"][2] == 568 and g["cff"][1] >= g["eur"][3] and g["cff"][3] <= g["view"][3], g)
+            check("landscape: clock left, tiles over the status card to the right edge", g["clock"][2] <= g["tiles"][0] and g["tiles"][2] == 568 and g["eur"][2] == 568 and g["clock"][2] <= g["pp"][0] and g["pp"][2] == 568 and g["pp"][1] >= g["eur"][3] and g["pp"][3] <= g["view"][3], g)
         if v == "gland":
             check("landscape: directions side by side, weather below", g["ge"][1] == g["ls"][1] and g["ge"][2] + 12 <= g["ls"][0] and g["ls"][2] <= 568 and g["wx"][1] >= max(g["ge"][3], g["ls"][3]) and g["wx"][3] <= g["view"][3], g)
         pg.screenshot(path=os.path.join(OUT, "8-landscape-" + v + ".png"))
@@ -261,17 +265,6 @@ with sync_playwright() as p:
         stFits: document.getElementById('rail-st').scrollWidth <= document.getElementById('rail-st').clientWidth + 1,
         flat: flat, border: cs.borderTopColor, bg: cs.backgroundColor, docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight };
     }"""
-    CFF = """() => {
-      function col(c) { var o = [], n = document.querySelectorAll('#cff-rows .' + c), i; for (i = 0; i < n.length; i++) { o.push(n[i].textContent); } return o; }
-      var late = [], n = document.querySelectorAll('#cff-rows .dep'), i, m = document.getElementById('m-cff'), v = document.getElementById('v-desk'), fits = v.scrollHeight <= v.clientHeight && m.scrollHeight <= m.clientHeight, h = document.querySelector('#m-cff .mh');
-      for (i = 0; i < n.length; i++) {
-        late.push([n[i].querySelector('.dl').className.indexOf('late') > -1, n[i].querySelector('.dp').className.indexOf('late') > -1]);
-        if (n[i].scrollWidth > n[i].clientWidth + 1 || n[i].querySelector('.dd').getBoundingClientRect().width < 60) { fits = false; }
-      }
-      if (document.getElementById('cff-st').getBoundingClientRect().top !== h.getBoundingClientRect().top || h.scrollWidth > h.clientWidth + 1) { fits = false; }
-      return { t: col('dt'), ln: col('dl'), to: col('dd'), pl: col('dp'), rm: col('dr'), late: late, fits: fits, st: document.getElementById('cff-st').textContent, head: document.querySelector('#m-cff .mt').textContent,
-        docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight };
-    }"""
     def hm(i):
         return time.strftime("%H:%M", time.localtime(T0 + i * 600))
     for name, vp in (("10-ahead", (320, 568)), ("10-ahead-landscape", (568, 320))):
@@ -281,11 +274,6 @@ with sync_playwright() as p:
         pg.route("**/transport.opendata.ch/**", board)
         pg.goto(URL)
         settle(pg, "document.getElementById('rail-st').textContent.indexOf('OPENDATA') > -1")
-        c = pg.evaluate(CFF)
-        check(name + ": DESK board lists the next three departures of either direction", c["t"] == [hm(0), hm(1), hm(2)] and c["to"] == ["GEN\u00c8VE", "LAUSANNE", "GEN\u00c8VE"] and c["ln"][0] == "RE33" and c["pl"][0] == "QUAI 1" and c["rm"][0] in ("4 MIN", "5 MIN"), c)
-        check(name + ": DESK board shows delay and changed quai in red", c["ln"][1] == "RE34 +4\u2032" and c["pl"][1] == "QUAI 3" and c["late"] == [[False, False], [True, True], [False, False]], c)
-        check(name + ": DESK board fits, status beside the title", c["fits"] and c["st"].startswith("OPENDATA.CH") and c["head"].replace("\u00a0", " ") == "CFF GLAND \u00b7 LIVE" and c["docW"] <= vp[0] and c["docH"] <= vp[1], c)
-        pg.screenshot(path=os.path.join(OUT, name + "-desk.png"))
         pg.tap("#tab-gland")
         n = pg.evaluate(NAV)
         check(name + ": live board shows only LATER", n["pg"] == "" and not n["now"] and not n["early"] and n["later"] == "nb" and n["ge"] == [hm(0), hm(2), hm(4)] and n["ls"] == [hm(1), hm(3), hm(5)], n)

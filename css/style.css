@@ -108,11 +108,12 @@ body { overflow-x: hidden; }
 #wx-side div { height: 18px; line-height: 18px; font-size: 11px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; }
 #wx-label { font-weight: bold; }
 
-/* DESK: live CFF board for Gland under the FX tiles, status beside the title */
-#m-cff { height: 104px; padding-bottom: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
-#cff-st { float: right; height: 24px; line-height: 26px; margin-top: 0; }
-#cff-rows .dep { height: 25px; line-height: 25px; }
-
+/* DESK: PIERCE & PIERCE status card under the FX tiles: title and status, one focus line, protocol footer */
+#m-pp { height: 104px; padding-bottom: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#pp-st { float: right; height: 24px; line-height: 26px; margin-top: 0; font-weight: normal; letter-spacing: 1px; color: #E8E4D8; }
+#pp-line { height: 52px; line-height: 52px; border-top: 1px solid #E8E4D8; border-bottom: 1px solid #262625; font-size: 13px; font-weight: bold; letter-spacing: 1.5px; text-align: center; white-space: nowrap; overflow: hidden; }
+#pp-foot { height: 26px; line-height: 26px; font-size: 9px; letter-spacing: 1.5px; color: #8C887F; white-space: nowrap; overflow: hidden; }
+#pp-n { float: right; }
 
 /* MAC view rows */
 .rl { float: left; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; color: #A8A49A; }
@@ -144,12 +145,13 @@ body { overflow-x: hidden; }
   #sync { height: 18px; line-height: 18px; }
   .tab { width: 25%; }
 
-  /* DESK: clock on the left, FX tiles over the CFF board across the rest */
+  /* DESK: clock on the left, FX tiles over the status card across the rest */
   #clockwrap { float: left; width: 220px; height: 232px; padding-top: 6px; border-right: 1px solid #3A3A38; }
   #tiles { border-top: 0; }
   .tile { width: 50%; height: 116px; padding: 12px 10px 0 12px; }
   .val { font-size: 28px; }
-  #m-cff { height: 116px; }
+  #m-pp { height: 116px; }
+  #pp-line { height: 64px; line-height: 64px; }
 
   /* GLAND: both directions side by side, weather as one strip below */
   .mod { position: relative; }
