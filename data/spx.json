@@ -1,8 +1,8 @@
 {
   "symbol": "^GSPC",
-  "price": 7318.34,
+  "price": 7322.22,
   "previousClose": 7349.16,
-  "marketTime": 1798036755,
-  "fetchedAt": 1798036756,
+  "marketTime": 1798039600,
+  "fetchedAt": 1798039600,
   "source": "Yahoo Finance chart API"
 }
